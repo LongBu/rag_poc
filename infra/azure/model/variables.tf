@@ -75,3 +75,12 @@ variable "budget_start_date" {
     error_message = "Budget start must be a valid first-of-month UTC midnight timestamp."
   }
 }
+variable "embedding_capacity" {
+  type        = number
+  default     = 1
+  description = "Proposed TPM allocation; verify regional model/quota/pricing before apply."
+  validation {
+    condition     = var.embedding_capacity >= 1 && var.embedding_capacity <= 1000 && floor(var.embedding_capacity) == var.embedding_capacity
+    error_message = "Use an explicitly reviewed integer embedding quota allocation from 1 to 1000."
+  }
+}

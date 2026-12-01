@@ -1,6 +1,6 @@
 """Review all exported image layers and metadata before public distribution."""
 import json
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 import re
 import subprocess
 import sys
@@ -21,10 +21,21 @@ PRIVATE = re.compile(
 def check(path, data):
     assert not PRIVATE.search(path), "Private file in image layer"
     assert not SECRET.search(data), f"Credential marker in image content: {path}"
+    if path.startswith("app/documents/"):
+        relative = path.removeprefix("app/")
+        root = Path(__file__).resolve().parents[2]
+        manifest = json.loads((root / "documents/manifest.json").read_text())
+        allowed = {"documents/manifest.json", "documents/receipt.json",
+                   "documents/licenses/LICENSE", "documents/licenses/LICENSE-CODE",
+                   "documents/licenses/ThirdPartyNotices.md"}
+        allowed.update("documents/" + row["snapshot"] for row in manifest["documents"])
+        assert relative in allowed, f"Unapproved corpus image artifact: {relative}"
+        assert data == (root / relative).read_bytes(), "Image corpus differs from reviewed checkout"
     # Application additions are allowlisted in every layer, including deleted files.
     if path.startswith("app/"):
         assert (
             path == "app/gunicorn.conf.py"
+            or path.startswith("app/documents/")
             or re.fullmatch(r"app/bedrock_chat/[a-z_]+\.py", path)
             or path == "app/bedrock_chat/static/index.html"
             or re.fullmatch(r"app/bedrock_chat/static/assets/[A-Za-z0-9_-]+\.(?:js|css)", path)
@@ -41,7 +52,7 @@ def review(image):
     assert not SECRET.search(metadata), "Credential marker in image metadata/history"
     expected_env = {"PATH", "HOME", "TMPDIR", "PYTHONDONTWRITEBYTECODE", "PYTHONUNBUFFERED",
                     "LANGSMITH_TRACING", "LANGCHAIN_TRACING_V2", "LANG", "GPG_KEY",
-                    "PYTHON_VERSION", "PYTHON_SHA256"}
+                    "PYTHON_VERSION", "PYTHON_SHA256", "TIKTOKEN_CACHE_DIR"}
     assert all(e.partition("=")[0] in expected_env for e in config["Config"]["Env"]), "Unexpected image environment"
     layers = files = 0
     with tempfile.TemporaryFile() as exported:

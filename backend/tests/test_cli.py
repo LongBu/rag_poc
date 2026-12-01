@@ -19,16 +19,21 @@ def test_sdk(monkeypatch,capsys,probe,error):
     monkeypatch.setattr("sys.argv",["query","--tenant",SETTINGS["AZURE_TENANT_ID"],*(["--probe"] if probe else ["question"])])
     factory=Mock();factory.return_value.invoke.return_value=AIMessage(content="answer",usage_metadata={"input_tokens":10,"output_tokens":2,"total_tokens":12})
     factory.side_effect=error
+    grounded=Mock(side_effect=error)
+    grounded.return_value.return_value={"text":"answer","usage":{"input_tokens":10,"output_tokens":2}}
+    monkeypatch.setattr(cli,"GroundedAnswer",grounded)
     monkeypatch.setattr(cli,"create_model",factory)
     assert cli.main()==(1 if error else 0)
     output=capsys.readouterr();assert "secret" not in output.err
     if error:assert "No retry was made" in output.err
     else:
         assert json.loads(output.out)=={"text":"answer","usage":{"input_tokens":10,"output_tokens":2}}
-        assert factory.return_value.invoke.call_args.args[0][-1].content==("Hello" if probe else "question")
-    assert factory.call_args.kwargs["completion_tokens"]==(32 if probe else 512)
-    assert factory.call_args.args[0]["AZURE_AUTH_MODE"]=="azure_cli"
-    assert factory.call_args.args[0]["AZURE_TENANT_ID"]==SETTINGS["AZURE_TENANT_ID"]
+        if probe:assert factory.return_value.invoke.call_args.args[0][-1].content=="Hello"
+        else:grounded.return_value.assert_called_once_with("question")
+    active=factory if probe else grounded
+    if probe:assert factory.call_args.kwargs["completion_tokens"]==32
+    assert active.call_args.args[0]["AZURE_AUTH_MODE"]=="azure_cli"
+    assert active.call_args.args[0]["AZURE_TENANT_ID"]==SETTINGS["AZURE_TENANT_ID"]
 
 
 @pytest.mark.parametrize("args",[[],[" "],["x"*4001],["--probe","custom"]])

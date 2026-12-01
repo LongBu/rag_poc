@@ -29,7 +29,7 @@ def test_query_same_origin(services):
     assert response.status_code == 200
     assert response.json == model.return_value
     auth.assert_called_once_with("Bearer abc")
-    model.assert_called_once_with("next", [pair])
+    model.assert_called_once_with("next", [])
     assert "Access-Control-Allow-Origin" not in response.headers
 
 
@@ -44,7 +44,7 @@ def test_ready_preflight_and_other_origin(services):
     assert create_app(settings={}).test_client().get("/ready").status_code == 503
     assert create_app(settings={}).test_client().post("/query", json={"prompt": "ok"}).status_code == 401
     assert create_app(auth=auth).test_client().get("/ready").status_code == 503
-    assert create_app(settings=SETTINGS).test_client().get("/ready").status_code == 200
+    assert create_app(settings=SETTINGS).test_client().get("/ready").status_code == 503
 
 
 @pytest.mark.parametrize("error", [jwt.InvalidTokenError(), jwt.PyJWKClientError("secret")])
@@ -155,3 +155,28 @@ def test_provider_status_sanitizing(services, provider_status, caplog):
     expected = 400 if type(provider_status) is int and provider_status == 400 else 0
     assert f"provider_status={expected}" in caplog.text
     assert "secret" not in caplog.text
+
+
+def test_grounded_default_path_and_sources(monkeypatch):
+    import bedrock_chat.app as module
+    grounded = Mock()
+    grounded.documents = {'app-auth': ({}, '<script>inert</script>')}
+    grounded.return_value = {'text': 'grounded [1]', 'sources': [], 'usage': {}}
+    factory = Mock(return_value=grounded)
+    monkeypatch.setattr(module, 'GroundedAnswer', factory)
+    auth = Mock()
+    client = create_app(auth=auth, settings=SETTINGS).test_client()
+    assert client.get('/ready').status_code == 200
+    assert client.post('/query', json={'prompt': 'question', 'history': [{'user': 'private', 'assistant': 'private'}]}).status_code == 200
+    grounded.assert_called_once_with('question', [])
+    assert factory.call_count == 1
+    response = client.get('/sources/app-auth', headers={'Authorization':'Bearer synthetic'})
+    assert response.status_code == 200 and response.mimetype == 'text/plain'
+    assert response.headers['X-Content-Type-Options'] == 'nosniff'
+    assert response.headers['Cache-Control'] == 'no-store' and 'sandbox' in response.headers['Content-Security-Policy']
+    assert client.get('/sources/unknown').status_code == 404
+    auth.side_effect = jwt.InvalidTokenError()
+    assert client.get('/sources/app-auth').status_code == 401
+    auth.side_effect = None
+    del grounded.documents
+    assert client.get('/sources/app-auth').status_code == 503

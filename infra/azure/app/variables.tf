@@ -86,3 +86,31 @@ variable "image_digest" {
     error_message = "Activation requires a public GHCR image pinned by sha256 digest; tags and credentials are forbidden."
   }
 }
+variable "search_service_id" {
+  type = string
+  validation {
+    condition     = startswith(var.search_service_id, "/subscriptions/${var.subscription_id}/resourceGroups/${var.resource_group_name}/providers/Microsoft.Search/searchServices/") && can(regex("/searchServices/[a-z0-9-]+$", var.search_service_id))
+    error_message = "Supply the Search-root service ID in the selected subscription and shared group."
+  }
+}
+variable "search_index" {
+  type = string
+  validation {
+    condition     = can(regex("^[a-z0-9][a-z0-9-]{1,126}[a-z0-9]$", var.search_index)) && !strcontains(var.search_index, "--")
+    error_message = "Supply the explicitly activated index generation."
+  }
+}
+variable "corpus_hash" {
+  type = string
+  validation {
+    condition     = can(regex("^[a-f0-9]{64}$", var.corpus_hash))
+    error_message = "Supply the reviewed receipt corpus SHA256."
+  }
+}
+variable "embedding_model_hash" {
+  type = string
+  validation {
+    condition     = can(regex("^[a-f0-9]{64}$", var.embedding_model_hash))
+    error_message = "Supply the receipt embedding configuration SHA256."
+  }
+}

@@ -11,7 +11,7 @@ python3 backend/scripts/smoke-container.py
 
 The canonical application build is now the root `Dockerfile`, producing local
 `private-azure-chat:local` for Linux/amd64. It builds TypeScript/Vite in a Node
-stage and installs hash-checked production dependencies from Pipfile.lock in a
+stage and installs hash-checked production dependencies from uv.lock in a
 separate Python stage, after Pipenv lock verification. Neither Node, npm build
 dependencies, Pipenv, pytest, test services nor Lambda adapters enter the final
 application image. The root `.dockerignore` allowlists only required source,
@@ -69,3 +69,26 @@ roots, without credentials, publication or deployment. Obsolete Lambda packaging
 emulator fixtures, AWS Terraform and IAM/cost setup documents have been removed
 after their Azure equivalents passed. Historical AWS OpenSpec artifacts and all
 private state/backups are preserved. No cloud resources were changed by cleanup.
+
+## RAG packaging (November 17, 2026)
+
+The build context permits exactly the 15 reviewed snapshots, manifest and three
+license notices, plus `documents/receipt.json` when a real publication receipt
+exists. Candidates, evaluation questions/results and vector artifacts are excluded.
+The offline packaging gate checks approval/content/metadata/license hashes and
+rejects changed snapshots or extra corpus files. Image review compares approved
+files byte-for-byte against the checkout in every layer.
+
+Dependency installation preloads the `cl100k_base` tokenizer asset into
+`/opt/tokenizer`; tiktoken verifies its expected checksum. This is a library
+resource download, like package installation, not corpus preparation or model
+inference. Runtime can tokenize without network access or writes. No build step
+calls Search, generates embeddings, downloads corpus articles or approves them.
+
+A real receipt is not fabricated for offline builds. Without it the production
+readiness route returns 503; deploying that image will not activate a ready app.
+After separately approved staging publication/evaluation, review and bundle its
+receipt and rebuild. The receipt contains index, endpoint, fingerprints, chunk
+count and cutoff only; never credentials. The smoke target substitutes remote
+clients and tests actual grounding/citation/abstention code inside a non-root,
+read-only, network-isolated container. It is not included in the production image.

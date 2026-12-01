@@ -1,4 +1,4 @@
-import {bytes, context, count, loadConfig, query, record, validPrompt} from "../src/data";
+import {bytes, count, loadConfig, query, record, validPrompt} from "../src/data";
 import {config, pair} from "./fixtures";
 
 beforeEach(() => {global.fetch = jest.fn();});
@@ -60,26 +60,37 @@ test("public config strips extra fields and normalizes UUIDs", async () => {
   reply({...expected, spaClientId: api.toUpperCase()});
   await expect(loadConfig()).rejects.toThrow("Invalid configuration");
 });
-test("context preserves order, whole pairs, and saved history", () => {
-  const pairs = Array.from({length: 12}, (_, i) => ({...pair, user: String(i)}));
-  expect(context(pairs, "hi")).toEqual({history: pairs.slice(-10).map(({user, assistant}) => ({user, assistant})), omitted: 2});
-  expect(context([], "hi")).toEqual({history: [], omitted: 0});
-  expect(context([{...pair, assistant: "a".repeat(32000)}], "hi").history).toEqual([]);
-  const exact = {...pair, user: "a", assistant: "😀".repeat(31998)};
-  expect(context([exact], "a").history).toHaveLength(1);
-  expect(context([exact], "ab").history).toHaveLength(0);
-  expect(pairs).toHaveLength(12);
-});
 test("query payload and token usage", async () => {
-  const answer = {text: "answer", usage: {input_tokens: 10, output_tokens: 2}};
-  reply(answer); expect(await query(config, "token", "hi", [])).toEqual(answer);
-  expect(fetch).toHaveBeenCalledWith(`${config.apiUrl}/query`, {method: "POST", headers: {"Content-Type": "application/json", Authorization: "Bearer token"}, body: JSON.stringify({prompt: "hi", history: []})});
+  const answer = {text: "answer", sources: [], usage: {input_tokens: 10, output_tokens: 2, embedding_tokens: 3}};
+  reply(answer); expect(await query(config, "token", "hi")).toEqual(answer);
+  expect(fetch).toHaveBeenCalledWith(`${config.apiUrl}/query`, {method: "POST", headers: {"Content-Type": "application/json", Authorization: "Bearer token"}, body: JSON.stringify({prompt: "hi"})});
 });
 test.each([400, 401, 403, 429, 500])("safe query status %i", async status => {
   reply({error: "private"}, status);
-  await expect(query(config, "token", "hi", [])).rejects.toThrow(status===401 || status===403 ? "Sign in again" : "request failed");
+  await expect(query(config, "token", "hi")).rejects.toThrow(status===401 || status===403 ? "Sign in again" : "request failed");
 });
 test.each([null, {text: 1}, {text: " "}, {text: "ok", usage: null},
   ...["input_tokens", "output_tokens"].flatMap(key => [null, -1, 1.5].map(value => ({text: "ok", usage: {input_tokens: 1, output_tokens: 1, [key]: value}})))])("invalid API data %#", async value => {
-  reply(value); await expect(query(config, "token", "hi", [])).rejects.toThrow("Invalid model response");
+  reply(value); await expect(query(config, "token", "hi")).rejects.toThrow("Invalid model response");
+});
+
+const source = {id: "app-auth", citation: 1, title: "Authentication", location: "Identity", url: "/sources/app-auth", excerpt: "Supporting evidence"};
+test("validated source metadata and separate embedding usage", async () => {
+  const answer = {text: "Supported [1]", usage: {input_tokens: 2, output_tokens: 1, embedding_tokens: 3}, sources: [source]};
+  reply({...answer, sources: [{...source, password: "synthetic-secret"}]});
+  expect(await query(config,"token","question")).toEqual(answer);
+  expect(JSON.stringify(fetchMock().mock.calls[0][1]?.body)).not.toContain("history");
+});
+test.each([null, {}, Array(5).fill(source), [null], ...[
+  {id: "../private"}, {citation: 0}, {citation: 5}, {citation: 1.5}, {title: ""}, {title: "x".repeat(501)},
+  {location: ""}, {location: "x".repeat(2001)}, {url: "javascript:alert(1)"}, {url: "/sources/other"},
+  {url: "https://learn.microsoft.com.evil.example/en-us/azure/search"}, {excerpt: undefined}, {excerpt: ""},
+  {excerpt: "x".repeat(401)}, {excerpt: "\ud800"}, {id: 1}, {title: 1}, {location: 1}, {url: 1},
+].map(change => [{...source,...change}]), [source,source]])("reject unsafe citation metadata %#", async sources => {
+  reply({text:"Answer",usage:{input_tokens:1,output_tokens:1,embedding_tokens:1},sources});
+  await expect(query(config,"token","question")).rejects.toThrow("Invalid model response");
+});
+test.each([undefined,null,-1,1.5])("reject invalid embedding usage %s", async embedding_tokens => {
+  reply({text:"Answer",usage:{input_tokens:1,output_tokens:1,embedding_tokens},sources:[]});
+  await expect(query(config,"token","question")).rejects.toThrow("Invalid model response");
 });

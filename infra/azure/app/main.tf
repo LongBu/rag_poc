@@ -24,16 +24,24 @@ resource "azurerm_container_app_environment" "chat" {
 locals {
   origin = var.deploy_app ? "https://${var.name}.${azurerm_container_app_environment.chat[0].default_domain}" : null
   environment = {
-    AZURE_TENANT_ID          = var.tenant_id
-    AZURE_CLIENT_ID          = azurerm_user_assigned_identity.runtime.client_id
-    AZURE_AUTH_MODE          = "managed_identity"
-    AZURE_OPENAI_ENDPOINT    = var.model_endpoint
-    AZURE_OPENAI_DEPLOYMENT  = var.model_deployment
-    AZURE_OPENAI_API_VERSION = "2025-04-01-preview"
-    ENTRA_API_CLIENT_ID      = azuread_application_registration.api.client_id
-    ENTRA_SPA_CLIENT_ID      = azuread_application_registration.spa.client_id
-    ENTRA_OWNER_OBJECT_ID    = var.owner_object_id
-    FRONTEND_ORIGIN          = local.origin
+    AZURE_TENANT_ID            = var.tenant_id
+    AZURE_CLIENT_ID            = azurerm_user_assigned_identity.runtime.client_id
+    AZURE_AUTH_MODE            = "managed_identity"
+    AZURE_OPENAI_ENDPOINT      = var.model_endpoint
+    AZURE_OPENAI_DEPLOYMENT    = var.model_deployment
+    AZURE_OPENAI_API_VERSION   = "2025-04-01-preview"
+    AZURE_EMBEDDING_DEPLOYMENT = "text-embedding-3-small"
+    AZURE_EMBEDDING_MODEL      = "text-embedding-3-small"
+    AZURE_EMBEDDING_VERSION    = "1"
+    AZURE_EMBEDDING_DIMENSIONS = "1536"
+    AZURE_SEARCH_ENDPOINT      = "https://${basename(var.search_service_id)}.search.windows.net"
+    AZURE_SEARCH_INDEX         = var.search_index
+    RAG_CORPUS_HASH            = var.corpus_hash
+    RAG_MODEL_HASH             = var.embedding_model_hash
+    ENTRA_API_CLIENT_ID        = azuread_application_registration.api.client_id
+    ENTRA_SPA_CLIENT_ID        = azuread_application_registration.spa.client_id
+    ENTRA_OWNER_OBJECT_ID      = var.owner_object_id
+    FRONTEND_ORIGIN            = local.origin
   }
 }
 resource "azurerm_container_app" "chat" {
@@ -94,11 +102,17 @@ resource "azurerm_container_app" "chat" {
       }
     }
   }
-  depends_on = [azurerm_role_assignment.inference, azuread_application_pre_authorized.spa]
+  depends_on = [azurerm_role_assignment.inference, azurerm_role_assignment.search_reader, azuread_application_pre_authorized.spa]
   lifecycle {
     postcondition {
       condition     = "https://${self.ingress[0].fqdn}" == local.origin
       error_message = "Generated app origin differs from the configured same-origin URL."
     }
   }
+}
+resource "azurerm_role_assignment" "search_reader" {
+  scope                = var.search_service_id
+  role_definition_name = "Search Index Data Reader"
+  principal_id         = azurerm_user_assigned_identity.runtime.principal_id
+  principal_type       = "ServicePrincipal"
 }

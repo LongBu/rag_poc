@@ -267,7 +267,7 @@ settings, claim checks, cache behavior and remaining registration/browser work.
 ## Locked Python and shell examples
 
 Use CPython 3.14.8 as pinned in `backend/.python-version`. From `backend/`, run
-`pipenv verify` and `pipenv sync` (or `pipenv sync --dev` for tests). The retained
+`uv sync --locked` (or `uv sync --locked --extra dev` for tests). The retained
 `bedrock_chat` import path avoids a mechanical package rename; the model and
 examples now call Azure. The browser/auth/hosting migration is still a separate
 set of tasks: these direct examples do not establish application readiness.
@@ -283,11 +283,11 @@ export AZURE_TENANT_ID='<selected-directory-uuid>'
 export AZURE_AUTH_MODE='azure_cli'
 # Confirm that az account show reports the intended tenant/subscription first.
 # Each following command makes one billable request; run only the approved one.
-PYTHONPATH=src pipenv run python -m bedrock_chat.cli --tenant "$AZURE_TENANT_ID" --probe
+PYTHONPATH=src uv run --locked python -m bedrock_chat.cli --tenant "$AZURE_TENANT_ID" --probe
 # Shell wrapper for the same synthetic 32-token SDK probe:
-PYTHONPATH=src pipenv run sh examples/query.sh --probe
+PYTHONPATH=src uv run --locked sh examples/query.sh --probe
 # A separate deliberate 512-token request, only if approved:
-PYTHONPATH=src pipenv run python -m bedrock_chat.cli --tenant "$AZURE_TENANT_ID" 'Hello'
+PYTHONPATH=src uv run --locked python -m bedrock_chat.cli --tenant "$AZURE_TENANT_ID" 'Hello'
 ```
 
 Do not run all three as an automatic test sequence. The SDK examples have a

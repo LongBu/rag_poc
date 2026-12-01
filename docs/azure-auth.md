@@ -66,7 +66,7 @@ message, without logging token contents, forged headers, prompts or raw provider
 errors. Forwarded identity headers are ignored, including headers that carry an
 otherwise valid token without a real Authorization bearer header.
 
-## Verification and remaining work
+## Historical migration verification and remaining work
 
 The full backend suite passes 204 tests with exact 100% statement and branch
 coverage and zero missing counters. Rejection tests go through Flask with a mock
@@ -76,8 +76,10 @@ tokens, attacker-controlled header URLs, discovery redirects/failures/cache
 expiry/recovery, malformed JWKS, refresh cooldown, key rotation and refresh
 failure. The production coverage configuration and dependency lock are unchanged.
 
-Actual API/SPA registrations and delegated consent, browser OIDC and history
-identity wiring, hosted configuration, and Chrome acceptance remain pending.
+At that task checkpoint, API/SPA registrations, delegated consent, browser OIDC,
+history wiring and hosted acceptance were still pending. The migration subsequently
+passed owner login/inference checks and was torn down November 17, 2026. RAG
+deployment and acceptance remain unperformed.
 This offline result does not prove live owner sign-in. The existing Azure model
 infrastructure remains unchanged by task 3.1.
 

@@ -11,3 +11,10 @@ model_endpoint            = "https://private-azure-chat-00000000.openai.azure.co
 model_deployment          = "gpt-5-mini"
 deploy_app                = false
 image_digest              = ""
+
+# Synthetic Search receipt values; replace from reviewed handoffs.
+
+  search_service_id = "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/private-azure-chat/providers/Microsoft.Search/searchServices/example-search"
+  search_index = "corpus-example"
+  corpus_hash = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  embedding_model_hash = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"

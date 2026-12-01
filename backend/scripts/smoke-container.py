@@ -87,8 +87,11 @@ import errno,importlib.util,os,platform,sys,tempfile
 from pathlib import Path
 assert os.getuid()==10001 and platform.machine()=='x86_64'
 assert sys.version_info[:3]==(3,14,8)
-assert {p.name for p in Path('/app').iterdir()} == {'bedrock_chat','gunicorn.conf.py'}
-assert {p.name for p in Path('/app/bedrock_chat').iterdir()} == {'__init__.py','admission.py','app.py','auth.py','cli.py','model.py','web.py','static'}
+assert {p.name for p in Path('/app').iterdir()} == {'bedrock_chat','gunicorn.conf.py','documents'}
+assert {p.name for p in Path('/app/bedrock_chat').iterdir()} == {'__init__.py','admission.py','app.py','auth.py','cli.py','model.py','web.py','static','corpus.py','embeddings.py','evaluate.py','ingest.py','rag.py','search.py'}
+import tiktoken
+assert tiktoken.get_encoding('cl100k_base').encode('offline tokenizer')
+assert not Path('/app/documents/evaluation').exists()
 assert not Path('/app/bedrock_chat/static/config.json').exists()
 assert not Path('/opt/extensions/lambda-adapter').exists()
 for name in ['pytest','pipenv','boto3','botocore']:
@@ -98,6 +101,8 @@ try: open('/app/forbidden','w')
 except OSError as error: assert error.errno in (errno.EROFS,errno.EACCES)
 else: raise AssertionError('Application directory is writable')
 ''')
+    if mocked:
+        execute(container, "import runpy; runpy.run_path('/smoke/rag_check.py')")
     config = json.loads(execute(container, '''
 import json,runpy
 s=runpy.run_path('/app/gunicorn.conf.py')
@@ -128,6 +133,7 @@ def check_public(container):
     for path in ["/missing", "/api/missing", "/assets/%2e%2e/Pipfile", "/.env"]:
         assert http(container, path, "GET", None)["status"] == 404
     assert http(container, token="other")["status"] == 401
+    assert http(container, "/sources/app-readme", "GET", None, token="other")["status"] == 401
     assert http(container, method="OPTIONS", body=None)["status"] == 204
 
 
@@ -136,7 +142,7 @@ def check_mocked(container):
     assert http(container, body="{")["status"] == 400
     response = http(container)
     assert response["status"] == 200 and json.loads(response["body"]) == {
-        "text": "answer: synthetic-prompt-marker", "usage": {"input_tokens": 10, "output_tokens": 2}}
+        "text": "answer: synthetic-prompt-marker", "usage": {"input_tokens": 10, "output_tokens": 2, "embedding_tokens": 3}, "sources": []}
     for prompt, status in [("synthetic-timeout", 504), ("synthetic-configuration", 503), ("synthetic-provider", 502)]:
         time.sleep(1.05)
         response = http(container, body=json.dumps({"prompt": prompt}))
@@ -172,7 +178,19 @@ def main():
     for mocked in [False, True]:
         container = start(mocked)
         try:
-            wait_ready(container); check_runtime(container, mocked); check_public(container)
+            if mocked:
+                wait_ready(container)
+            else:
+                deadline = time.monotonic() + 60
+                while True:
+                    try:
+                        assert http(container, "/ready", "GET", None)["status"] == 503
+                        break
+                    except subprocess.CalledProcessError:
+                        if time.monotonic() >= deadline:
+                            raise
+                        time.sleep(.25)
+            check_runtime(container, mocked); check_public(container)
             if mocked:
                 check_mocked(container)
             logs = subprocess.run(["docker", "logs", container], capture_output=True, text=True, check=True)

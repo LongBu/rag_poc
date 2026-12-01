@@ -32,6 +32,10 @@ override_resource {
   }
 }
 variables {
+  search_service_id         = "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/private-azure-chat/providers/Microsoft.Search/searchServices/example-search"
+  search_index              = "corpus-example"
+  corpus_hash               = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  embedding_model_hash      = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
   subscription_id           = "00000000-0000-0000-0000-000000000001"
   tenant_id                 = "00000000-0000-0000-0000-000000000002"
   owner_object_id           = "00000000-0000-0000-0000-000000000003"
@@ -229,6 +233,7 @@ run "reject_group_scope_lookalike" {
   command = plan
   variables {
     resource_group_name = "private.azure.chat"
+    search_service_id   = "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/private.azure.chat/providers/Microsoft.Search/searchServices/example-search"
   }
   expect_failures = [var.model_account_id]
 }
@@ -238,4 +243,21 @@ run "reject_container_name_length" {
     name = "this-name-is-longer-than-thirty-two-characters"
   }
   expect_failures = [var.name]
+}
+
+run "runtime_search_reader" {
+  command = apply
+  assert {
+    condition     = azurerm_role_assignment.search_reader.scope == var.search_service_id && azurerm_role_assignment.search_reader.role_definition_name == "Search Index Data Reader" && azurerm_role_assignment.search_reader.principal_id == output.runtime_principal_id
+    error_message = "Runtime Search permissions must be service-scoped and read-only."
+  }
+  assert {
+    condition     = local.environment.AZURE_EMBEDDING_DIMENSIONS == "1536" && local.environment.AZURE_EMBEDDING_DEPLOYMENT == "text-embedding-3-small" && local.environment.RAG_CORPUS_HASH == var.corpus_hash && local.environment.RAG_MODEL_HASH == var.embedding_model_hash && local.environment.AZURE_SEARCH_INDEX == var.search_index
+    error_message = "Handoff must preserve embedding and corpus configuration."
+  }
+}
+run "reject_search_scope" {
+  command = plan
+  variables { search_service_id = "/subscriptions/00000000-0000-0000-0000-000000000001" }
+  expect_failures = [var.search_service_id]
 }

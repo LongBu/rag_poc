@@ -31,3 +31,15 @@ output "deployment_type" {
 output "capacity" {
   value = azurerm_cognitive_deployment.chat.sku[0].capacity
 }
+output "embedding_deployment" {
+  value = azurerm_cognitive_deployment.embeddings.name
+}
+output "embedding_model" {
+  value = azurerm_cognitive_deployment.embeddings.model[0].name
+}
+output "embedding_version" {
+  value = azurerm_cognitive_deployment.embeddings.model[0].version
+}
+output "embedding_dimensions" {
+  value = 1536
+}

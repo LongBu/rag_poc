@@ -66,8 +66,10 @@ def model():
     return create_model(os.environ)
 
 
-def invoke(client, prompt, history):
-    messages = [SystemMessage(INSTRUCTION)]
+def invoke(client, prompt, history, instruction=INSTRUCTION, evidence=None):
+    messages = [SystemMessage(instruction)]
+    if evidence is not None:
+        messages.append(HumanMessage(evidence))
     for pair in history:
         messages.extend([HumanMessage(pair["user"]), AIMessage(pair["assistant"])])
     messages.append(HumanMessage(prompt))

@@ -26,7 +26,7 @@ or forwarded headers. Missing/invalid identity or origin returns fixed JSON
 and 503. Model endpoints, managed-identity configuration, secrets, email and
 other environment values are not serialized or injected into HTML or assets.
 A fresh runtime config response changes no build files. `/ready` remains public
-and checks model configuration without calling inference or acquiring a token.
+and validates approved RAG snapshots, the receipt and a cached read-only Search manifest lookup. It never embeds, generates or writes; Search access can acquire an Entra token.
 `/query` retains bearer-token authorization; the old cross-origin CORS allowance
 is removed. Direct authorized CLI clients do not depend on CORS.
 
@@ -53,3 +53,15 @@ Full image-layer secret checks remain task 4.6.
 
 Header choices follow [Flask security guidance](https://flask.palletsprojects.com/en/stable/web-security/)
 and [CSP connect-src semantics](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/connect-src).
+
+## RAG browser contract
+
+Each question stands alone; the browser omits transcript history from query requests.
+Answers include separate embedding/chat usage and validated citations. Citations
+are collapsed by default and expand accessibly to show a short supporting excerpt,
+title, location and safe link. Source content renders as ordinary React text.
+Repository source snapshots require authenticated same-origin fetches, with late
+results discarded after clear/logout. Learn links are canonical references and may
+show a newer version than the historical indexed snapshot. Strict abstention
+includes a brief documented-coverage reminder; no model-knowledge fallback is used.
+These behaviors are offline-tested; live RAG browser acceptance is unperformed.

@@ -34,7 +34,7 @@ def model(prompt, history):
         raise ModelConfigurationError("synthetic-private-error")
     if prompt == "synthetic-provider":
         raise RuntimeError("synthetic-private-error")
-    return {"text": "answer: " + prompt, "usage": {"input_tokens": 10, "output_tokens": 2}}
+    return {"text": "answer: " + prompt, "usage": {"input_tokens": 10, "output_tokens": 2, "embedding_tokens": 3}, "sources": []}
 
 
 app = create_app(auth=authenticate, model_service=model)

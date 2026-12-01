@@ -177,3 +177,55 @@ capacity, model API compatibility, pricing, public registry terms and a fresh
 plan before each stage. A failed probe leaves app hosting and publication pending.
 No Terraform apply, inference, browser acceptance, cost delivery or publication
 check is complete merely because this guide or an offline test passes.
+
+## RAG additions: dated planning reference, November 17, 2026
+
+Previous model-only observations and below-USD-5 acceptance do not forecast RAG costs.
+The proposed Search Free service has no service capacity charge; successful
+provisioning and actual storage fit remain unverified. The owner's retail API
+response gives East US Basic at USD 0.101/search-unit/hour, or USD 2.424/24 hours
+and USD 73.73/730 hours at one unit. This is not an East US 2 quote. Paid capacity
+charges include idle time and multiply by replicas and partitions. A paid tier
+requires a fresh selected-region quote and an explicit budget decision.
+
+Add initial/rebuilt corpus embedding tokens, one embedding of each current question,
+retrieved evidence in chat input, bounded chat output, Container Apps and possible
+cross-region transfer. Calculate embedding cost as tokens/1,000,000 times the
+verified regional deployment token rate; no exact current embedding rate or
+regional quota has been verified for this change. Compatible vectors can be reused
+from the ignored local artifact. Abstention without generation still incurs the
+question embedding. Citation rejection retains billed usage. Readiness performs
+read-only Search lookups on cache expiry and no inference calls.
+
+Search joins the same model/app resource group budget; GitHub storage/build usage
+remains separate. The 1,500-chunk, 1,536-float32 bound is 9,216,000 raw vector bytes
+per generation before metadata/service overhead, not proof of Free capacity.
+Use actual index statistics, measured usage and an evaluated threshold before
+deployment. No live RAG cost measurement has been performed.
+
+## RAG evaluation evidence, November 18, 2026
+
+A broader Microsoft Retail Prices API query verified the exact East US 2 global
+standard GPT-5 mini meters (capitalized `GPT 5 Mini`, not the lowercase priority
+meters). USD rates per million tokens: input 0.25, cached input 0.025, output 2.00,
+effective August 1, 2025. The already verified global text-embedding-3-small rate
+is USD 0.02/million input tokens. These are dated retail references, not invoices.
+The public API response is saved in an ignored review artifact; no subscription
+identifiers or credentials are included in this corpus evidence.
+
+The completed frozen-corpus answer assessment reports 39,455 chat input and
+3,001 chat output tokens. Pricing all input at the uncached rate gives an upper
+estimate of USD 0.015866 for those reported chat tokens, before taxes/transfer.
+Reported answer-run embedding usage is 690 tokens; the first held-out retrieval
+run separately used 261 tokens. An initial local validation failure incurred an
+additional question embedding before usage was returned; do not present these
+reported counters as final invoice reconciliation. The failed local case was
+re-executed once after a regression-tested provenance fix, not an automatic retry.
+
+Chat deployment allocation was raised from 10 to 100 units for evaluation
+(100,000 tokens/minute and 100 requests/minute); it remains the same token-billed
+GlobalStandard model/version, not provisioned throughput. Embedding allocation
+remains 50 units. Quota is not a spending cap. Search Free now holds three inactive
+experiment generations; the app is not hosted and no image has been published.
+The failed quality gates prevent app activation. These measurements do not
+forecast future hosted costs or prove final monthly billing below USD 5.

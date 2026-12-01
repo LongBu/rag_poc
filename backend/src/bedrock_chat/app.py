@@ -7,13 +7,14 @@ import re
 from azure.core.exceptions import ClientAuthenticationError
 from azure.identity import CredentialUnavailableError
 from openai import APIError, APITimeoutError, AuthenticationError, PermissionDeniedError, RateLimitError
-from flask import Flask, jsonify, request
+from flask import Flask, Response, jsonify, request
 from werkzeug.exceptions import HTTPException
 
 from .admission import AdmissionRejected, InferenceAdmission
 from .auth import OwnerAuth
 from .web import register_web
-from .model import ModelConfigurationError, answer, model_settings
+from .model import ModelConfigurationError
+from .rag import GroundedAnswer, answer
 
 
 def validate(data):
@@ -49,6 +50,13 @@ def create_app(auth=None, model_service=answer, settings=None, frontend_dir=None
         config.get("ENTRA_SPA_CLIENT_ID", ""), config.get("ENTRA_OWNER_OBJECT_ID", "")
     )
     admission = InferenceAdmission()
+    grounded = None
+
+    def service():
+        nonlocal grounded
+        if grounded is None:
+            grounded = GroundedAnswer(config)
+        return grounded
     authenticate = auth if auth is not None else identity
     register_web(app, config, identity, frontend_dir if frontend_dir is not None else Path(__file__).parent / "static")
 
@@ -60,10 +68,27 @@ def create_app(auth=None, model_service=answer, settings=None, frontend_dir=None
     def ready():
         if model_service is answer:
             try:
-                model_settings(config)
-            except ModelConfigurationError:
-                return jsonify(error="Model configuration unavailable"), 503
+                service().ready()
+            except Exception:
+                return jsonify(error="Grounded retrieval configuration unavailable"), 503
         return "ready"
+
+    @app.get("/sources/<document_id>")
+    def source(document_id):
+        try:
+            authenticate(request.headers.get("Authorization", ""))
+        except (jwt.PyJWTError, jwt.PyJWKClientError):
+            return jsonify(error="Sign in as the configured owner"), 401
+        try:
+            document = service().documents.get(document_id)
+            if document is None:
+                return jsonify(error="Unknown source"), 404
+            return Response(document[1], mimetype="text/plain", headers={
+                "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store",
+                "Content-Security-Policy": "default-src 'none'; sandbox",
+            })
+        except Exception:
+            return jsonify(error="Reviewed source unavailable"), 503
 
     @app.route("/query", methods=["POST", "OPTIONS"])
     def query():
@@ -79,7 +104,7 @@ def create_app(auth=None, model_service=answer, settings=None, frontend_dir=None
             return jsonify(error="Invalid prompt or conversation limits exceeded"), 400
         try:
             with admission.slot():
-                return jsonify(model_service(prompt, history))
+                return jsonify((service() if model_service is answer else model_service)(prompt, []))
         except AdmissionRejected:
             return jsonify(error="Inference busy or rate limit reached; retry deliberately later"), 429
         except (ClientAuthenticationError, CredentialUnavailableError, ModelConfigurationError):

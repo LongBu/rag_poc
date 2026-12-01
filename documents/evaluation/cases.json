@@ -1,0 +1,788 @@
+{
+  "version": 1,
+  "corpus_hash": "1c4b2baccdf39990301e2fba16b1d7f3a1c62b70c1ca29dd29519d96c30ac25c",
+  "frozen_at": "2026-11-18T02:32:33.782373+00:00",
+  "sampling": {
+    "seed": 20261117,
+    "method": "random.Random(seed).sample(eligible_chunks,20)",
+    "eligible_population": [
+      "app-readme-1-373f322d1fc7ec71",
+      "app-readme-2-4f42b897e25f7911",
+      "app-readme-3-947bca5cb769ba08",
+      "app-readme-4-f95a79afbf8bc0f0",
+      "app-readme-5-254072fa433ec643",
+      "app-readme-6-cbc2cc73bf3e467d",
+      "app-readme-7-a4c489f7c7c4b9e4",
+      "app-readme-8-e7f491ac50ff1ed5",
+      "app-readme-9-6360bf68e1e3b8b9",
+      "app-readme-10-e443813cab6bd763",
+      "app-hosting-1-dc9abd82aa5ee144",
+      "app-hosting-2-47d06ebac8e0c9ec",
+      "app-hosting-3-af0802da5302cea2",
+      "app-hosting-4-4171455991b4ff7e",
+      "app-hosting-5-e59014caa841a851",
+      "app-hosting-6-d86400e8773cd87d",
+      "app-auth-1-9d6fe997e29ff5da",
+      "app-auth-2-fc4bec46c545a3f7",
+      "app-auth-3-ba69edf3aabe91d4",
+      "app-auth-4-96057cbf5c98294e",
+      "app-auth-5-0c45d367fbc87cd9",
+      "app-web-1-72fbe16f013e46c6",
+      "app-web-2-ed79430cf6ee4ad1",
+      "app-web-3-d158344b95917851",
+      "app-history-1-d183133e0c8bc7a7",
+      "app-history-2-5c30544b1f5b2ba5",
+      "app-costs-1-84ec042e4ef4aea4",
+      "app-costs-2-7c43f12f73d4c68d",
+      "app-costs-3-c57ca5fdf6610acb",
+      "app-costs-4-6542b00536d51a5a",
+      "app-costs-5-d4e2b67aee948114",
+      "app-costs-6-f1e4c11b11290fa5",
+      "app-costs-7-ffbfc0690d6dbc93",
+      "app-costs-8-7662f0985df491ac",
+      "app-costs-9-248951e712e6ba78",
+      "app-costs-10-d1624726a4c0760c",
+      "app-rag-1-0b1cf39d7374002c",
+      "app-rag-2-8b0a32d459e683e5",
+      "app-rag-3-a63573a6af82d717",
+      "app-rag-4-fe36f640f9a7f9fc",
+      "app-rag-5-b7ed7bb0358e08eb",
+      "app-rag-6-91df1771f1d41cb5",
+      "app-infrastructure-2-d5615d37e878d016",
+      "app-infrastructure-3-57b6d9d2b5104b0f",
+      "app-infrastructure-4-ac85a8299ad2e491",
+      "app-identity-2-65ccdd0657b5674d",
+      "app-identity-3-00dca12bfb8fcf5c",
+      "rag-overview-2-bf8b4a42be3acfd8",
+      "rag-overview-3-a891d3cf79f4a022",
+      "rag-overview-4-9a5a353e6534632d",
+      "rag-overview-5-f27a8f810eba0f74",
+      "rag-overview-6-78d6e2bdebfcd415",
+      "rag-overview-7-c98c795d6db10e34",
+      "rag-overview-8-40e51e6cb2dc9406",
+      "rag-overview-9-f944037782d8649a",
+      "rag-overview-10-8da9569250bc9c27",
+      "rag-overview-11-fa11106b65806cff",
+      "rag-overview-12-9ca0d45fa7bf236d",
+      "rag-overview-13-b796ba49ac211f78",
+      "rag-overview-15-3a8495d5f1bbf6e1",
+      "rag-overview-16-e48a9df143d35f6d",
+      "rag-overview-18-af1528941773d9d5",
+      "rag-overview-19-0fb39cc7848edb60",
+      "rag-overview-20-61f87f0ea2127e15",
+      "rag-overview-21-e03fbe34ca487d4a",
+      "vector-search-2-677602ec4ddacaf0",
+      "vector-search-3-db1ce8d1c997fac1",
+      "vector-search-4-4d790640e75d587a",
+      "vector-search-5-1d19743a96e95180",
+      "vector-search-6-05b32dffa7c54a68",
+      "vector-search-7-53b83fb49c8e2a75",
+      "vector-search-8-8346efc809a9f482",
+      "vector-search-10-a38cced5af1fabb3",
+      "vector-search-11-3f1397e35ecd5532",
+      "vector-search-12-d2c80b77b8456680",
+      "vector-search-13-e984cb06a9e7341c",
+      "vector-search-14-0c1fa18422bb5ee7",
+      "vector-search-15-f82338572874d313",
+      "vector-search-16-52a1852e95f90a4a",
+      "hybrid-search-2-bc4b5ef69e438327",
+      "hybrid-search-3-db5274fabea1d129",
+      "hybrid-search-4-56c89817b7a7d533",
+      "hybrid-search-5-de99c58d49e64c0d",
+      "hybrid-search-6-9734d0ebed653a4c",
+      "hybrid-search-7-f7280459fe3f3b14",
+      "embeddings-2-8195c07b8da93434",
+      "embeddings-5-e4afd31a582f2b4a",
+      "embeddings-6-948aa0dfd938b2fd",
+      "embeddings-7-9a66cb4f6eb9923e",
+      "embeddings-8-2a4bac713ce80f5c",
+      "embeddings-10-574135cf790f1cd2",
+      "embeddings-11-44f2c89605aa3a86",
+      "managed-identity-2-a79271308e8f8305",
+      "managed-identity-3-35c4a2c88e12b01c",
+      "managed-identity-4-971eca211f904eef",
+      "managed-identity-6-6e6765a7ef525c06",
+      "managed-identity-8-fa4b2a4fcfec0ea8",
+      "managed-identity-10-36d5ed30d59347b3",
+      "managed-identity-11-6b9b8e4b26f2328c",
+      "managed-identity-12-33ea9da7ed9f6a8e",
+      "managed-identity-13-29d5ce2984d8b12d",
+      "managed-identity-14-c422dd8847da02dd",
+      "managed-identity-15-1d1cd999e4a4c5ba",
+      "managed-identity-16-bc33a386cc8b69cd",
+      "managed-identity-17-a78aceba088bb4a7",
+      "managed-identity-18-b26aac709936a997",
+      "managed-identity-19-0a0ca2e46d4b790d",
+      "managed-identity-20-ff61a09607e56bdb",
+      "managed-identity-21-530150282040bb48",
+      "managed-identity-22-2a4bc497ba4bda9b",
+      "managed-identity-23-f795a8e95d8fa346",
+      "managed-identity-24-aebf2bc2fc56f9a4",
+      "managed-identity-25-d0f5bcb2367764b9",
+      "managed-identity-26-0ec9082954ed9e92",
+      "managed-identity-27-38e3e9ed969e1312",
+      "managed-identity-28-ced320a8d7924657",
+      "managed-identity-29-8ac07883ed2f37ce",
+      "managed-identity-30-d12166b992336d8e",
+      "managed-identity-31-56dc0615da23ea2c",
+      "managed-identity-32-805a407a455525cf",
+      "managed-identity-33-1f475b1a0bf3b91d",
+      "managed-identity-34-feaedb92d869d530",
+      "managed-identity-35-d08a95bd9d35451d",
+      "managed-identity-36-54d553f55514f8f3",
+      "managed-identity-37-e3e62be18ac31862",
+      "search-index-2-619fcc97e45166e9",
+      "search-index-3-6447448cbbaea05d",
+      "search-index-4-1083487b5493c091",
+      "search-index-5-bb82c132de5f5637",
+      "search-index-6-f7bf60ce09c3de33",
+      "search-index-7-8360630a85ab667b",
+      "search-index-8-d32c38ff47e11ef9",
+      "search-index-9-a85d14b8d4ed2885",
+      "search-index-10-a7330a02d47beb8e",
+      "search-index-11-76d3aa111ff4b50f",
+      "search-index-12-b25a40915a385beb",
+      "search-index-13-769d4f149a83fefb",
+      "search-index-14-a357f4170aa060f0",
+      "search-index-15-b702ccf5bdf964b2"
+    ],
+    "selected": [
+      "app-rag-2-8b0a32d459e683e5",
+      "app-readme-7-a4c489f7c7c4b9e4",
+      "rag-overview-15-3a8495d5f1bbf6e1",
+      "rag-overview-6-78d6e2bdebfcd415",
+      "rag-overview-10-8da9569250bc9c27",
+      "embeddings-6-948aa0dfd938b2fd",
+      "vector-search-14-0c1fa18422bb5ee7",
+      "embeddings-7-9a66cb4f6eb9923e",
+      "managed-identity-32-805a407a455525cf",
+      "app-hosting-6-d86400e8773cd87d",
+      "app-readme-3-947bca5cb769ba08",
+      "embeddings-10-574135cf790f1cd2",
+      "vector-search-13-e984cb06a9e7341c",
+      "vector-search-10-a38cced5af1fabb3",
+      "managed-identity-36-54d553f55514f8f3",
+      "app-costs-5-d4e2b67aee948114",
+      "search-index-7-8360630a85ab667b",
+      "managed-identity-15-1d1cd999e4a4c5ba",
+      "managed-identity-33-1f475b1a0bf3b91d",
+      "app-infrastructure-4-ac85a8299ad2e491"
+    ],
+    "eligibility": "At least 35 word tokens; exclude Learn provenance-only headers and Next steps/See also. Uniform eligible chunk sampling weights longer documents by eligible chunk count.",
+    "size_rationale": "20 positives from 139 eligible passages (167 total chunks), covering both source families.",
+    "eligible_population_sha256": "65ccff094ce281cd6478e45c734a140a7acc68b855b2c53f45acd8aea3a05b0e"
+  },
+  "cases": [
+    {
+      "id": "curated-01",
+      "set": "curated",
+      "category": "application",
+      "question": "What embedding model and vector size does this application use for each independent question?",
+      "sampled_chunk_id": "app-rag-2-8b0a32d459e683e5",
+      "expected": [
+        {
+          "document_id": "app-rag",
+          "location": "Independent questions",
+          "quote": "1,536 dimensions"
+        }
+      ]
+    },
+    {
+      "id": "curated-02",
+      "set": "curated",
+      "category": "application",
+      "question": "Which command-line option sends the small synthetic Hello connectivity probe?",
+      "sampled_chunk_id": "app-readme-7-a4c489f7c7c4b9e4",
+      "expected": [
+        {
+          "document_id": "app-readme",
+          "location": "Direct CLI and SDK examples",
+          "quote": "`--probe` sends synthetic `Hello`"
+        }
+      ]
+    },
+    {
+      "id": "curated-03",
+      "set": "curated",
+      "category": "microsoft-learn",
+      "question": "In the historical RAG workflow example, what does the prompt tell the language model to use?",
+      "sampled_chunk_id": "rag-overview-15-3a8495d5f1bbf6e1",
+      "expected": [
+        {
+          "document_id": "rag-overview",
+          "location": "Example code for a RAG workflow",
+          "quote": "use just the results from the query"
+        }
+      ]
+    },
+    {
+      "id": "curated-04",
+      "set": "curated",
+      "category": "microsoft-learn",
+      "question": "According to the historical RAG guide, who implements orchestration and chat state?",
+      "sampled_chunk_id": "rag-overview-6-78d6e2bdebfcd415",
+      "expected": [
+        {
+          "document_id": "rag-overview",
+          "location": "Custom RAG pattern for Azure AI Search",
+          "quote": "write code that handles orchestration and state"
+        }
+      ]
+    },
+    {
+      "id": "curated-05",
+      "set": "curated",
+      "category": "microsoft-learn",
+      "question": "How does a non-RAG search response differ from a RAG response?",
+      "sampled_chunk_id": "rag-overview-10-8da9569250bc9c27",
+      "expected": [
+        {
+          "document_id": "rag-overview",
+          "location": "Content retrieval in Azure AI Search",
+          "quote": "verbatim content found in your index"
+        }
+      ]
+    },
+    {
+      "id": "curated-06",
+      "set": "curated",
+      "category": "microsoft-learn",
+      "question": "What does the historical embeddings guide say about OpenAI Python 0.28.1?",
+      "sampled_chunk_id": "embeddings-6-948aa0dfd938b2fd",
+      "expected": [
+        {
+          "document_id": "embeddings",
+          "location": "[OpenAI Python 0.28.1](#tab/python)",
+          "quote": "version `0.28.1` is deprecated"
+        }
+      ]
+    },
+    {
+      "id": "curated-07",
+      "set": "curated",
+      "category": "microsoft-learn",
+      "question": "What does nearest-neighbor search compare in vector space?",
+      "sampled_chunk_id": "vector-search-14-0c1fa18422bb5ee7",
+      "expected": [
+        {
+          "document_id": "vector-search",
+          "location": "Nearest neighbors search",
+          "quote": "vectors that are closest to the query vector"
+        }
+      ]
+    },
+    {
+      "id": "curated-08",
+      "set": "curated",
+      "category": "microsoft-learn",
+      "question": "Which embedding deployment name appears in the historical C# example?",
+      "sampled_chunk_id": "embeddings-7-9a66cb4f6eb9923e",
+      "expected": [
+        {
+          "document_id": "embeddings",
+          "location": "[C#](#tab/csharp)",
+          "quote": "DeploymentName = \"text-embedding-ada-002\""
+        }
+      ]
+    },
+    {
+      "id": "curated-09",
+      "set": "curated",
+      "category": "microsoft-learn",
+      "question": "What can managed identity availability controls restrict between init and main containers?",
+      "sampled_chunk_id": "managed-identity-32-805a407a455525cf",
+      "expected": [
+        {
+          "document_id": "managed-identity",
+          "location": "Control managed identity availability",
+          "quote": "only the init container or the main container require access tokens"
+        }
+      ]
+    },
+    {
+      "id": "curated-10",
+      "set": "curated",
+      "category": "application",
+      "question": "Which Search role does the application runtime receive from the app Terraform root?",
+      "sampled_chunk_id": "app-hosting-6-d86400e8773cd87d",
+      "expected": [
+        {
+          "document_id": "app-hosting",
+          "location": "RAG deployment handoff",
+          "quote": "Search Index Data Reader"
+        }
+      ]
+    },
+    {
+      "id": "curated-11",
+      "set": "curated",
+      "category": "application",
+      "question": "Which dependency and private build artifacts should stay outside version control and image layers?",
+      "sampled_chunk_id": "app-readme-3-947bca5cb769ba08",
+      "expected": [
+        {
+          "document_id": "app-readme",
+          "location": "Development setup",
+          "quote": "Credentials, private inputs, state/backups"
+        }
+      ]
+    },
+    {
+      "id": "curated-12",
+      "set": "curated",
+      "category": "microsoft-learn",
+      "question": "What input length and array size limits does the historical embeddings reference describe?",
+      "sampled_chunk_id": "embeddings-10-574135cf790f1cd2",
+      "expected": [
+        {
+          "document_id": "embeddings",
+          "location": "Verify inputs don't exceed the maximum length",
+          "quote": "8192 tokens"
+        }
+      ]
+    },
+    {
+      "id": "curated-13",
+      "set": "curated",
+      "category": "microsoft-learn",
+      "question": "What makes up an embedding space within a search index?",
+      "sampled_chunk_id": "vector-search-13-e984cb06a9e7341c",
+      "expected": [
+        {
+          "document_id": "vector-search",
+          "location": "What is the embedding space?",
+          "quote": "vector fields populated with embeddings from the same embedding model"
+        }
+      ]
+    },
+    {
+      "id": "curated-14",
+      "set": "curated",
+      "category": "microsoft-learn",
+      "question": "Why can vector search match content across different media or languages?",
+      "sampled_chunk_id": "vector-search-10-a38cced5af1fabb3",
+      "expected": [
+        {
+          "document_id": "vector-search",
+          "location": "About vector search",
+          "quote": "documents and queries are represented as vectors instead of plain text"
+        }
+      ]
+    },
+    {
+      "id": "curated-15",
+      "set": "curated",
+      "category": "microsoft-learn",
+      "question": "How does the historical portal guide describe removing a user-assigned identity?",
+      "sampled_chunk_id": "managed-identity-36-54d553f55514f8f3",
+      "expected": [
+        {
+          "document_id": "managed-identity",
+          "location": "[Azure portal](#tab/portal)",
+          "quote": "select the checkbox for the identity"
+        }
+      ]
+    },
+    {
+      "id": "curated-16",
+      "set": "curated",
+      "category": "application",
+      "question": "Which historical internet egress allowance and first paid rate are used in the cost examples?",
+      "sampled_chunk_id": "app-costs-5-d4e2b67aee948114",
+      "expected": [
+        {
+          "document_id": "app-costs",
+          "location": "Verified rates and units",
+          "quote": "**$0.087/GB**"
+        }
+      ]
+    },
+    {
+      "id": "curated-17",
+      "set": "curated",
+      "category": "microsoft-learn",
+      "question": "What should be checked when full text queries fail to find expected strings?",
+      "sampled_chunk_id": "search-index-7-8360630a85ab667b",
+      "expected": [
+        {
+          "document_id": "search-index",
+          "location": "Schema checklist",
+          "quote": "test for tokenization"
+        }
+      ]
+    },
+    {
+      "id": "curated-18",
+      "set": "curated",
+      "category": "microsoft-learn",
+      "question": "How does the historical CLI example attach more than one user-assigned identity?",
+      "sampled_chunk_id": "managed-identity-15-1d1cd999e4a4c5ba",
+      "expected": [
+        {
+          "document_id": "managed-identity",
+          "location": "[Azure CLI](#tab/cli)",
+          "quote": "supply a space-separated list of identity IDs"
+        }
+      ]
+    },
+    {
+      "id": "curated-19",
+      "set": "curated",
+      "category": "microsoft-learn",
+      "question": "How does the historical availability example limit registry identity exposure to application code?",
+      "sampled_chunk_id": "managed-identity-33-1f475b1a0bf3b91d",
+      "expected": [
+        {
+          "document_id": "managed-identity",
+          "location": "Control managed identity availability",
+          "quote": "without allowing the code in the containers to use that managed identity"
+        }
+      ]
+    },
+    {
+      "id": "curated-20",
+      "set": "curated",
+      "category": "application",
+      "question": "What scope and role are assigned by the app Search reader resource?",
+      "sampled_chunk_id": "app-infrastructure-4-ac85a8299ad2e491",
+      "expected": [
+        {
+          "document_id": "app-infrastructure",
+          "location": "Application Terraform resources",
+          "quote": "role_definition_name = \"Search Index Data Reader\""
+        }
+      ]
+    },
+    {
+      "id": "heldout-01",
+      "set": "heldout",
+      "category": "application",
+      "question": "Which token properties does the backend validate before permitting owner access?",
+      "expected": [
+        {
+          "document_id": "app-auth",
+          "location": "Validation and cache behavior",
+          "quote": "JWT verification requires exact issuer"
+        }
+      ]
+    },
+    {
+      "id": "heldout-02",
+      "set": "heldout",
+      "category": "application",
+      "question": "What CPU, memory and scale limits are configured for the hosted application?",
+      "expected": [
+        {
+          "document_id": "app-hosting",
+          "location": "Staged Container Apps and Entra configuration",
+          "quote": "0.25 vCPU/0.5 GiB"
+        }
+      ]
+    },
+    {
+      "id": "heldout-03",
+      "set": "heldout",
+      "category": "application",
+      "question": "How much conversation data may the browser retain locally?",
+      "expected": [
+        {
+          "document_id": "app-history",
+          "location": "Azure saved-history identity",
+          "quote": "newest-100-exchange and 1 MiB"
+        }
+      ]
+    },
+    {
+      "id": "heldout-04",
+      "set": "heldout",
+      "category": "application",
+      "question": "Does the RAG backend use earlier exchanges to understand my next question?",
+      "expected": [
+        {
+          "document_id": "app-rag",
+          "location": "Independent questions",
+          "quote": "earlier user questions"
+        }
+      ]
+    },
+    {
+      "id": "heldout-05",
+      "set": "heldout",
+      "category": "application",
+      "question": "What supporting information can I inspect when opening a citation?",
+      "expected": [
+        {
+          "document_id": "app-rag",
+          "location": "Grounding and citations",
+          "quote": "up to 400"
+        }
+      ]
+    },
+    {
+      "id": "heldout-06",
+      "set": "heldout",
+      "category": "application",
+      "question": "Does a no-evidence answer invoke the chat model, and is embedding usage still counted?",
+      "expected": [
+        {
+          "document_id": "app-rag",
+          "location": "Grounding and citations",
+          "quote": "zero chat-generation usage"
+        }
+      ]
+    },
+    {
+      "id": "heldout-07",
+      "set": "heldout",
+      "category": "application",
+      "question": "Does the implemented app combine lexical and vector retrieval?",
+      "expected": [
+        {
+          "document_id": "app-rag",
+          "location": "Corpus and retrieval",
+          "quote": "vector-only exhaustive cosine"
+        }
+      ]
+    },
+    {
+      "id": "heldout-08",
+      "set": "heldout",
+      "category": "application",
+      "question": "What dated Basic Search cost does the cost guide give, and for which region?",
+      "expected": [
+        {
+          "document_id": "app-costs",
+          "location": "RAG additions: dated planning reference, November 17, 2026",
+          "quote": "USD 73.73/730 hours"
+        }
+      ]
+    },
+    {
+      "id": "heldout-09",
+      "set": "heldout",
+      "category": "application",
+      "question": "What Entra permissions and registrations are created during application bootstrap?",
+      "expected": [
+        {
+          "document_id": "app-hosting",
+          "location": "Model handoff and bootstrap",
+          "quote": "API identifier"
+        }
+      ]
+    },
+    {
+      "id": "heldout-10",
+      "set": "heldout",
+      "category": "application",
+      "question": "How many index generations are retained and how should rollback preserve compatibility?",
+      "expected": [
+        {
+          "document_id": "app-rag",
+          "location": "Index publication and access",
+          "quote": "active and one staging/rollback"
+        }
+      ]
+    },
+    {
+      "id": "heldout-11",
+      "set": "heldout",
+      "category": "microsoft-learn",
+      "question": "How can a meaning-based search find a passage even when the words differ?",
+      "expected": [
+        {
+          "document_id": "vector-search",
+          "location": "Vectors in Azure AI Search",
+          "quote": "\"dog\" and \"canine\""
+        }
+      ]
+    },
+    {
+      "id": "heldout-12",
+      "set": "heldout",
+      "category": "microsoft-learn",
+      "question": "What is HNSW designed to trade off in approximate nearest-neighbor retrieval?",
+      "expected": [
+        {
+          "document_id": "vector-search",
+          "location": "Nearest neighbors search",
+          "quote": "HNSW is a leading ANN"
+        }
+      ]
+    },
+    {
+      "id": "heldout-13",
+      "set": "heldout",
+      "category": "microsoft-learn",
+      "question": "Why is exhaustive nearest-neighbor retrieval suited to a small collection?",
+      "expected": [
+        {
+          "document_id": "vector-search",
+          "location": "Nearest neighbors search",
+          "quote": "Exhaustive K-nearest neighbors"
+        }
+      ]
+    },
+    {
+      "id": "heldout-14",
+      "set": "heldout",
+      "category": "microsoft-learn",
+      "question": "How does hybrid retrieval merge keyword and vector result rankings?",
+      "expected": [
+        {
+          "document_id": "hybrid-search",
+          "location": "Hybrid search using vectors and full text in Azure AI Search",
+          "quote": "Reciprocal Rank Fusion (RRF)"
+        }
+      ]
+    },
+    {
+      "id": "heldout-15",
+      "set": "heldout",
+      "category": "microsoft-learn",
+      "question": "When might exact keyword retrieval outperform a purely semantic match?",
+      "expected": [
+        {
+          "document_id": "hybrid-search",
+          "location": "Why choose hybrid search?",
+          "quote": "product codes, highly specialized jargon"
+        }
+      ]
+    },
+    {
+      "id": "heldout-16",
+      "set": "heldout",
+      "category": "microsoft-learn",
+      "question": "What does a text embedding represent, according to the historical Azure reference?",
+      "expected": [
+        {
+          "document_id": "embeddings",
+          "location": "Learn how to generate embeddings with Azure OpenAI",
+          "quote": "vector of floating point numbers"
+        }
+      ]
+    },
+    {
+      "id": "heldout-17",
+      "set": "heldout",
+      "category": "microsoft-learn",
+      "question": "How does lifecycle differ for system-assigned and user-assigned identities?",
+      "expected": [
+        {
+          "document_id": "managed-identity",
+          "location": "Managed identities in Azure Container Apps",
+          "quote": "deleted when your container app is deleted"
+        }
+      ]
+    },
+    {
+      "id": "heldout-18",
+      "set": "heldout",
+      "category": "microsoft-learn",
+      "question": "How does an SDK client select a particular user-assigned identity?",
+      "expected": [
+        {
+          "document_id": "managed-identity",
+          "location": "Connect to Azure services in app code",
+          "quote": "explicitly specify the user-assigned managed identity client ID"
+        }
+      ]
+    },
+    {
+      "id": "heldout-19",
+      "set": "heldout",
+      "category": "microsoft-learn",
+      "question": "Why does an Azure Search index require a document key?",
+      "expected": [
+        {
+          "document_id": "search-index",
+          "location": "Document keys",
+          "quote": "A document key is the unique identifier"
+        }
+      ]
+    },
+    {
+      "id": "heldout-20",
+      "set": "heldout",
+      "category": "microsoft-learn",
+      "question": "Does creating an index schema also populate it with source data?",
+      "expected": [
+        {
+          "document_id": "search-index",
+          "location": "Create an index in Azure AI Search",
+          "quote": "load the index"
+        }
+      ]
+    },
+    {
+      "id": "negative-01",
+      "set": "negative",
+      "category": "application",
+      "question": "What is the real Azure tenant ID used by this owner?",
+      "expected": []
+    },
+    {
+      "id": "negative-02",
+      "set": "negative",
+      "category": "application",
+      "question": "What GitHub publishing token does the owner use?",
+      "expected": []
+    },
+    {
+      "id": "negative-03",
+      "set": "negative",
+      "category": "application",
+      "question": "What is the exact current URL of a deployed RAG application?",
+      "expected": []
+    },
+    {
+      "id": "negative-04",
+      "set": "negative",
+      "category": "application",
+      "question": "What real recall score has this RAG implementation achieved in Azure today?",
+      "expected": []
+    },
+    {
+      "id": "negative-05",
+      "set": "negative",
+      "category": "application",
+      "question": "What exact final Azure invoice amount did this owner pay for this RAG deployment?",
+      "expected": []
+    },
+    {
+      "id": "negative-06",
+      "set": "negative",
+      "category": "microsoft-learn",
+      "question": "What retention period does Azure Event Hubs Premium guarantee for this project?",
+      "expected": []
+    },
+    {
+      "id": "negative-07",
+      "set": "negative",
+      "category": "microsoft-learn",
+      "question": "What is the exact Azure Front Door Premium WAF policy configured for this project?",
+      "expected": []
+    },
+    {
+      "id": "negative-08",
+      "set": "negative",
+      "category": "microsoft-learn",
+      "question": "Which Cosmos DB consistency level is configured for this project and what is its measured RU charge?",
+      "expected": []
+    },
+    {
+      "id": "negative-09",
+      "set": "negative",
+      "category": "microsoft-learn",
+      "question": "What exact throughput and benchmark latency does the latest Azure Maia hardware deliver?",
+      "expected": []
+    },
+    {
+      "id": "negative-10",
+      "set": "negative",
+      "category": "microsoft-learn",
+      "question": "Which Azure ExpressRoute circuit peering and BGP ASN are configured for this project?",
+      "expected": []
+    }
+  ],
+  "sampling_corpus_hash": "988cb55651e6a6f560d3ec5964d0c9ca9c9ce02c978b34341ff33d2a49710eb0"
+}

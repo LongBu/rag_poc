@@ -1,13 +1,16 @@
 # Staged Container Apps and Entra configuration
 
-Implemented November 16, 2026; offline mocks are separate from live acceptance.
+Initial implementation November 16, 2026; RAG handoff added November 2026.
+The migration deployment described in historical evidence below was torn down
+on November 17, 2026. The RAG version is not deployed. Offline mocks are separate
+from live acceptance.
 
 `infra/azure/app/` pins AzureRM 4.81.0 and AzureAD 3.10.0, with verified
 macOS ARM64/Linux AMD64 dependency locks. Terraform 1.9+ is required for
 cross-variable validation. The root has its own local state. It never reads
 model state through `terraform_remote_state`, creates a resource group, changes
-the budget, or owns the model account/deployment. Its only Azure resources are
-the runtime user-assigned identity, account-scoped inference role and, on
+the budget, or owns the model account/deployment. Its Azure resources are
+the runtime user-assigned identity, account-scoped inference role, service-scoped Search reader role and, on
 activation, a Consumption environment and Container App. There is no registry,
 gateway, database, retained logging workspace or subscription-wide runtime role.
 The budget remains model-root-owned and covers the shared group.
@@ -130,3 +133,15 @@ Hosting activation is now applied and its public routes/denied anonymous queries
 are verified. The owner subsequently confirmed successful browser login and
 a live answer through hosted inference; broader acceptance remains pending. The reviewed image is public and anonymously pullable.
 See `azure-release.md` for the release and bootstrap evidence.
+
+## RAG deployment handoff
+
+The app root now also requires the Search service ID, selected index generation,
+corpus/model hashes and calibrated Search-score threshold. Review these against
+the non-secret activation receipt. It assigns the existing user-assigned runtime
+identity service-scoped Search Index Data Reader and passes pinned embedding
+metadata to the container. Bootstrap still leaves hosting disabled. Create the
+Search service in the model root's existing budgeted group before applying these
+role assignments; activate only after corpus approval, index publication and
+live evaluation. See [Search setup](azure-search.md) and [RAG operation](azure-rag.md).
+The RAG implementation is not deployed or live-verified.

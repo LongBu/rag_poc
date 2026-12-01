@@ -31,7 +31,7 @@ def register_web(app, config, identity, frontend_dir):
 
     @app.after_request
     def security_headers(response):
-        response.headers["Content-Security-Policy"] = policy
+        response.headers.setdefault("Content-Security-Policy", policy)
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"

@@ -157,7 +157,7 @@ A fresh temporary Pipenv environment installed locked development dependencies
 on CPython 3.14.8 and passed all 261 tests with exactly 100% statement/branch
 coverage (zero missing lines/branches). The existing checkout's virtualenv has
 old executable shebangs from its former location, so pytest is invoked through
-`pipenv run python -m pytest`, matching the clean run and avoiding that stale
+`uv run --locked python -m pytest`, matching the clean run and avoiding that stale
 script path. No interpreter/dependency or coverage configuration was changed.
 A clean npm install passed all 169 frontend tests, with exact 100% statement,
 branch, function and line coverage; strict TypeScript and Vite build passed.

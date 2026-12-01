@@ -59,3 +59,17 @@ resource "azurerm_role_assignment" "developer" {
   principal_id         = var.developer_object_id
   principal_type       = "User"
 }
+resource "azurerm_cognitive_deployment" "embeddings" {
+  name                   = "text-embedding-3-small"
+  cognitive_account_id   = azurerm_cognitive_account.chat.id
+  version_upgrade_option = "NoAutoUpgrade"
+  model {
+    format  = "OpenAI"
+    name    = "text-embedding-3-small"
+    version = "1"
+  }
+  sku {
+    name     = "GlobalStandard"
+    capacity = var.embedding_capacity
+  }
+}

@@ -171,3 +171,16 @@ run "reject_budget_start_date_14" {
   }
   expect_failures = [var.budget_start_date]
 }
+
+run "embedding_deployment" {
+  command = apply
+  assert {
+    condition     = azurerm_cognitive_deployment.embeddings.model[0].name == "text-embedding-3-small" && azurerm_cognitive_deployment.embeddings.model[0].version == "1" && azurerm_cognitive_deployment.embeddings.version_upgrade_option == "NoAutoUpgrade" && output.embedding_dimensions == 1536 && output.embedding_deployment == "text-embedding-3-small"
+    error_message = "Pin embedding metadata and keep dimensions in the handoff."
+  }
+}
+run "reject_embedding_capacity" {
+  command = plan
+  variables { embedding_capacity = 0 }
+  expect_failures = [var.embedding_capacity]
+}

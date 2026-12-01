@@ -1,7 +1,8 @@
 export type Config = {apiUrl: string; issuer: string; tenantId: string; spaClientId: string; apiAudience: string; apiScope: string; ownerObjectId: string};
-export type Exchange = {user: string; assistant: string; timestamp: number};
-export type Usage = {input_tokens: number; output_tokens: number};
-export type Answer = {text: string; usage: Usage};
+export type Source = {id: string; citation: number; title: string; url: string; location: string; excerpt?: string};
+export type Exchange = {user: string; assistant: string; timestamp: number; sources?: Source[]};
+export type Usage = {input_tokens: number; output_tokens: number; embedding_tokens: number};
+export type Answer = {text: string; usage: Usage; sources: Source[]};
 export const record = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 export const count = (value: string) => Array.from(value).length;
 export const validPrompt = (value: string) => value.trim().length > 0 && value.isWellFormed() && count(value) <= 4000;
@@ -28,18 +29,32 @@ export async function loadConfig(): Promise<Config> {
   };
 }
 
-export function context(exchanges: Exchange[], prompt: string) {
-  const selected = exchanges.slice(-10);
-  while (selected.length > 0 && count(prompt) + selected.reduce((n, pair) => n + count(pair.user) + count(pair.assistant), 0) > 32000) selected.shift();
-  return {history: selected.map(({user, assistant}) => ({user, assistant})), omitted: exchanges.length - selected.length};
+export function validSources(value: unknown, legacy = false): value is Source[] {
+  if (!Array.isArray(value) || value.length > 4) return false;
+  const citations = new Set<number>();
+  return value.every(source => {
+    if (!record(source) || typeof source.id !== "string" || !/^[a-z][a-z0-9-]{0,63}$/.test(source.id)
+        || !Number.isInteger(source.citation) || (source.citation as number) < 1 || (source.citation as number) > 4
+        || citations.has(source.citation as number)
+        || typeof source.title !== "string" || !source.title.trim() || count(source.title) > 500
+        || typeof source.location !== "string" || !source.location.trim() || count(source.location) > 2000
+        || typeof source.url !== "string"
+        || !(source.url === `/sources/${source.id}` || /^https:\/\/learn\.microsoft\.com\/en-us\/azure\/[a-z0-9/-]+$/.test(source.url))
+        || !(legacy && source.excerpt === undefined || typeof source.excerpt === "string" && source.excerpt.trim().length > 0 && source.excerpt.isWellFormed() && count(source.excerpt) <= 400)) return false;
+    citations.add(source.citation as number);
+    return true;
+  });
 }
 
-export async function query(config: Config, token: string, prompt: string, history: ReturnType<typeof context>["history"]): Promise<Answer> {
-  const response = await fetch(`${config.apiUrl}/query`, {method: "POST", headers: {"Content-Type": "application/json", Authorization: `Bearer ${token}`}, body: JSON.stringify({prompt, history})});
+export async function query(config: Config, token: string, prompt: string): Promise<Answer> {
+  const response = await fetch(`${config.apiUrl}/query`, {method: "POST", headers: {"Content-Type": "application/json", Authorization: `Bearer ${token}`}, body: JSON.stringify({prompt})});
   if (!response.ok) throw new Error(response.status === 401 || response.status === 403 ? "Sign in again to continue." : "The request failed. Check your connection, access, or quota and retry deliberately.");
   const data: unknown = await response.json();
   if (!record(data) || typeof data.text !== "string" || !data.text.trim() || !record(data.usage)
       || !Number.isSafeInteger(data.usage.input_tokens) || (data.usage.input_tokens as number) < 0
-      || !Number.isSafeInteger(data.usage.output_tokens) || (data.usage.output_tokens as number) < 0) throw new Error("Invalid model response");
-  return {text: data.text, usage: {input_tokens: data.usage.input_tokens as number, output_tokens: data.usage.output_tokens as number}};
+      || !Number.isSafeInteger(data.usage.output_tokens) || (data.usage.output_tokens as number) < 0
+      || !Number.isSafeInteger(data.usage.embedding_tokens) || (data.usage.embedding_tokens as number) < 0
+      || !validSources(data.sources)) throw new Error("Invalid model response");
+  return {text: data.text, usage: {input_tokens: data.usage.input_tokens as number, output_tokens: data.usage.output_tokens as number, embedding_tokens: data.usage.embedding_tokens as number},
+    sources: data.sources.map(({id, citation, title, url, location, excerpt}) => ({id, citation, title, url, location, excerpt}))};
 }

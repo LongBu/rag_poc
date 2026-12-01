@@ -4,6 +4,7 @@ import os
 import sys
 
 from .model import ModelResponseError, create_model, invoke
+from .rag import GroundedAnswer
 
 
 def main():
@@ -22,8 +23,12 @@ def main():
             parser.error("prompt must contain 1-4000 code points")
     settings = {**os.environ, "AZURE_TENANT_ID": args.tenant, "AZURE_AUTH_MODE": "azure_cli"}
     try:
-        client = create_model(settings, completion_tokens=cap)
-        print(json.dumps(invoke(client, prompt, [])))
+        if args.probe:
+            client = create_model(settings, completion_tokens=cap)
+            result = invoke(client, prompt, [])
+        else:
+            result = GroundedAnswer(settings)(prompt)
+        print(json.dumps(result))
         return 0
     except ModelResponseError:
         print("No usable text/usage within the completion cap; reasoning may have exhausted it. No retry was made.", file=sys.stderr)

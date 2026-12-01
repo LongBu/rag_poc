@@ -3,12 +3,16 @@
 Owner-only React/Flask chat using Azure OpenAI GPT-5 mini, Microsoft Entra sign-in
 and one scale-to-zero Azure Container App. Flask serves the built frontend,
 public runtime configuration and protected query API from the same HTTPS origin.
-No retrieval, browsing, tools, model fallback or server-side conversation store.
+The local RAG implementation retrieves from a curated Azure AI Search corpus and
+returns grounded answers with expandable citations, or explicitly abstains. Each
+question is independent. No browsing, tools, model fallback or server-side
+conversation store. RAG has not been deployed or live-evaluated; see
+[implementation and operating limits](docs/azure-rag.md).
 
 Start with [Azure setup and permissions](docs/azure-setup.md) and
 [the cost guide](docs/azure-costs.md). The USD 5 monthly budget sends alerts;
 it does not stop spending. GitHub registry/build usage is outside that budget.
-Implementation follows [the Azure OpenSpec tasks](openspec/changes/migrate-bedrock-chat-to-azure/tasks.md).
+Implementation follows [the Azure OpenSpec tasks](openspec/changes/archive/2026-11-17-migrate-bedrock-chat-to-azure/tasks.md).
 Unchecked tasks and unperformed live checks remain incomplete.
 
 The Azure deployment was used for live browser and managed-identity inference
@@ -50,21 +54,18 @@ From the repository root, set up the locked backend environment:
 ```sh
 cd backend
 pyenv install -s 3.14.8
-pyenv exec python -m pip install pipenv==2026.10.6
-PIPENV_VENV_IN_PROJECT=1 pyenv exec pipenv sync --dev
-pyenv exec pipenv verify
+uv sync --locked --extra dev
 cd ..
 npm --prefix frontend ci
 ```
 
 `backend/` contains the Python app, examples and scripts; `frontend/` contains
-React/Vite; `infra/azure/model/` and `infra/azure/app/` are separate Terraform
+React/Vite; `infra/azure/model/`, `infra/azure/search/` and `infra/azure/app/` are separate Terraform
 roots with separate state. Existing `bedrock_chat` imports and
 `private-bedrock-chat` package metadata are retained to avoid a mechanical rename;
 all active inference/auth/deployment paths use Azure.
 
-Keep production and development dependencies separate. Commit Pipfile and its
-lock together, and regenerate the lock only when changing dependencies. Keep
+Keep production and development dependencies separate. Commit pyproject.toml and uv.lock together; regenerate the lock only when changing dependencies. Keep
 Terraform provider locks committed. Credentials, private inputs, state/backups,
 plans, logs and build output stay outside version control and image layers.
 
@@ -73,9 +74,9 @@ plans, logs and build output stay outside version control and image layers.
 Run from the repository root:
 
 ```sh
-(cd backend && pyenv exec pipenv verify && pyenv exec pipenv sync --dev)
-(cd backend && pyenv exec pipenv run python -m pytest)
-(cd backend && pyenv exec pipenv run python -c 'import json; r=json.load(open("coverage.json")); assert r["totals"]["missing_lines"] == r["totals"]["missing_branches"] == 0')
+(cd backend && uv sync --locked --extra dev)
+(cd backend && uv run --locked python -m pytest)
+(cd backend && uv run --locked python -c 'import json; r=json.load(open("coverage.json")); assert r["totals"]["missing_lines"] == r["totals"]["missing_branches"] == 0')
 npm --prefix frontend ci
 npm --prefix frontend run test:coverage -- --runInBand
 node -e 'const r=require("./frontend/coverage/coverage-final.json"); for(const f of Object.values(r)) for(const k of ["s","f","b"]) for(const n of Object.values(f[k]).flat()) if(n===0) throw new Error("Uncovered application code")'
@@ -84,7 +85,7 @@ sh backend/scripts/build-container.sh
 python3 backend/scripts/smoke-container.py
 python3 backend/scripts/review-image.py --self-test
 python3 backend/scripts/review-image.py
-for root in infra/azure/model infra/azure/app; do
+for root in infra/azure/model infra/azure/search infra/azure/app; do
   terraform -chdir="$root" init -backend=false -lockfile=readonly
   terraform -chdir="$root" fmt -check -recursive
   terraform -chdir="$root" validate
@@ -102,7 +103,7 @@ read-only containers with writable `/tmp` and synthetic auth/model services.
 The image review scans every layer plus configuration/history before publication.
 
 [GitHub Actions](.github/workflows/checks.yml) performs locked installs, these
-coverage/build/container checks and both Terraform roots' format/validate/mock
+coverage/build/container checks and all three Terraform roots' format/validate/mock
 tests. It has read-only repository permissions and no cloud credentials,
 registry login, image publication or deployment action. Local success is
 separate from an actual GitHub Actions run and live acceptance.
@@ -150,9 +151,9 @@ export AZURE_OPENAI_API_VERSION='2025-04-01-preview'
 export AZURE_TENANT_ID='ACTUAL-TENANT-UUID'
 export AZURE_AUTH_MODE='azure_cli'
 # Choose one deliberately authorized invocation; these are billable.
-PYTHONPATH=src pyenv exec pipenv run python -m bedrock_chat.cli --tenant "$AZURE_TENANT_ID" 'Hello'
+PYTHONPATH=src uv run --project . python -m bedrock_chat.cli --tenant "$AZURE_TENANT_ID" 'Hello'
 # Alternative shell wrapper for the same SDK, not an additional automatic check:
-PYTHONPATH=src pyenv exec pipenv run sh examples/query.sh 'Hello'
+PYTHONPATH=src uv run --project . sh examples/query.sh 'Hello'
 ```
 
 The Python SDK entry point and shell wrapper use temporary Entra CLI credentials,
@@ -176,13 +177,13 @@ queries. Never enable debug mode or callback-bearing HTTP access logs.
 
 Submit or Enter sends once; Shift+Enter inserts a newline and IME composition
 does not submit. Loading/error/usage feedback, draft preservation, copy-answer
-feedback and scroll-position behavior are retained. Only the newest ten completed
-pairs, bounded with the prompt to 32,000 code points, go to the model. Individual
+feedback and scroll-position behavior are retained. Saved exchanges are display-only;
+only the current question and retrieved evidence go to the model. Individual
 prompts are capped at 4,000 code points and requests at 256 KiB. The server owns
 the concise-answer instruction and generation parameters.
 
 Browser history retains the newest 100 completed exchanges within 1 MiB UTF-8
-JSON, separately from model context. Restore follows owner authentication and
+JSON, without sending it as model context. Restore follows owner authentication and
 is isolated by Azure tenant/owner object ID. Storage failure permits memory-only
 use with a warning. Clear/logout, cross-tab locks and generation guards prevent
 late responses from recreating erased history. Logout also removes in-memory
@@ -215,3 +216,6 @@ before model resources/budget/group. Retain state until removal is verified.
 Terraform teardown does not remove GHCR packages; package/version cleanup needs
 a separate request and must preserve deployed/rollback digests. Budget alerts,
 replica limits and trial credits are not a monthly spending cap.
+
+Local RAG implementation check results and remaining live acceptance are recorded in
+[docs/azure-rag-validation.md](docs/azure-rag-validation.md).

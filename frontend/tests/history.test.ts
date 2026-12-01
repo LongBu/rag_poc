@@ -68,3 +68,14 @@ test("Azure namespace does not adopt provider history and uses the same lock for
   expect(jest.mocked(navigator.locks.request).mock.calls.map(call => call[0])).toEqual([history.key, history.key, history.key]);
   for (const key of [legacyKey, awsKey]) expect(localStorage.getItem(key)).toBe(raw);
 });
+
+test("restore citation excerpts and legacy citations; reject unsafe saved sources", async () => {
+  const history=store(); await history.load();
+  const source={id:"app-auth",citation:1,title:"Authentication",location:"Identity",url:"/sources/app-auth",excerpt:"Evidence"};
+  const legacy={...source,excerpt:undefined};
+  await history.save([{...pair,sources:[source]},{...pair,timestamp:2,sources:[legacy]}]);
+  expect((await store().load())[0].sources).toEqual([source]);
+  expect((await store().load())[1].sources?.[0].excerpt).toBeUndefined();
+  localStorage.setItem(history.key,JSON.stringify({version:1,exchanges:[{...pair,sources:[{...source,url:"javascript:alert(1)"}]}]}));
+  await expect(store().load()).rejects.toThrow("invalid");
+});

@@ -1,4 +1,4 @@
-import {bytes, record, validPrompt, type Exchange} from "./data";
+import {bytes, record, validPrompt, validSources, type Exchange} from "./data";
 
 export class HistoryCleared extends Error {}
 
@@ -25,7 +25,8 @@ export class HistoryStore {
       if (!record(data) || data.version !== 1 || !Array.isArray(data.exchanges) || data.exchanges.length > 100
           || !data.exchanges.every((pair: unknown) => record(pair) && typeof pair.user === "string" && validPrompt(pair.user)
             && typeof pair.assistant === "string" && pair.assistant.trim().length > 0 && pair.assistant.isWellFormed()
-            && typeof pair.timestamp === "number" && Number.isFinite(pair.timestamp) && pair.timestamp >= 0)) throw new Error("Saved history is invalid or unsupported.");
+            && typeof pair.timestamp === "number" && Number.isFinite(pair.timestamp) && pair.timestamp >= 0
+            && (pair.sources === undefined || validSources(pair.sources, true)))) throw new Error("Saved history is invalid or unsupported.");
       this.snapshot = raw;
       return data.exchanges as Exchange[];
     });

@@ -6,7 +6,7 @@ import * as authModule from "../src/auth";
 import {HistoryCleared, HistoryStore} from "../src/history";
 import {config, locks, pair, user} from "./fixtures";
 
-const answer = {text: "answer text", usage: {input_tokens: 10, output_tokens: 2}};
+const answer = {text: "answer text", sources: [], usage: {input_tokens: 10, output_tokens: 2, embedding_tokens: 3}};
 function deferred<T>() {
   let resolve!: (value: T) => void, reject!: (error: Error) => void;
   const promise = new Promise<T>((yes, no) => {resolve=yes; reject=no;});
@@ -55,8 +55,8 @@ test("submit, loading, usage, context payload and exact copy", async () => {
   await act(async () => pending.resolve(answer));
   expect(screen.getByText("hello")).toBeInTheDocument();
   expect(screen.getByText("answer text")).toBeInTheDocument();
-  expect(screen.getByText("Tokens: 10 input, 2 output.")).toBeInTheDocument();
-  expect(data.query).toHaveBeenCalledWith(config, "synthetic", "hello", []);
+  expect(screen.getByText("Tokens: 10 chat input, 2 chat output, 3 embedding.")).toBeInTheDocument();
+  expect(data.query).toHaveBeenCalledWith(config, "synthetic", "hello");
   const copied = deferred<void>(); const writeText = jest.fn().mockReturnValue(copied.promise);
   Object.defineProperty(navigator, "clipboard", {configurable:true, value:{writeText}});
   fireEvent.click(screen.getByRole("button", {name:"Copy answer"}));
@@ -74,12 +74,12 @@ test("restore, inert HTML, context notice, and scroll intent", async () => {
   const pairs = Array.from({length:11}, (_, timestamp) => ({user:`question ${timestamp}`, assistant:`<img src=x onerror=alert(1)> ${timestamp}`, timestamp}));
   await saved(pairs); await setup();
   expect(screen.getByText(pairs[0].assistant)).toBeInTheDocument(); expect(screen.queryByRole("img")).toBeNull();
-  expect(screen.getByText(/1 older exchanges excluded/)).toBeInTheDocument();
+  expect(screen.getByText(/Each question is independent/)).toBeInTheDocument();
   const transcript = screen.getByRole("log");
   Object.defineProperties(transcript, {scrollHeight:{configurable:true,value:1000},clientHeight:{configurable:true,value:100}});
   transcript.scrollTop=0; fireEvent.scroll(transcript); submit();
   await screen.findByText("answer text"); expect(transcript.scrollTop).toBe(0);
-  expect(jest.mocked(data.query).mock.calls[0][3]).toHaveLength(10);
+  expect(jest.mocked(data.query).mock.calls[0]).toHaveLength(3);
   transcript.scrollTop=950; fireEvent.scroll(transcript); submit("next");
   await waitFor(() => expect(screen.getAllByText("answer text")).toHaveLength(2));
   expect(transcript.scrollTop).toBe(1000);
@@ -141,7 +141,7 @@ test("submission waits for restoration and retains earlier exchanges", async () 
   await act(async()=>restored.resolve());
   expect(input).toBeEnabled(); submit("new question");
   await screen.findByText("answer text");
-  expect(data.query).toHaveBeenCalledWith(config,"synthetic","new question",[{user:pair.user,assistant:pair.assistant}]);
+  expect(data.query).toHaveBeenCalledWith(config,"synthetic","new question");
   expect(JSON.parse(localStorage.getItem(store.key)!).exchanges).toHaveLength(2);
 });
 test("failed restoration allows memory-only chat without overwriting saved history", async () => {
@@ -229,7 +229,7 @@ test("cross-tab refresh waits for and adopts history saved after a clear", async
   expect(screen.getByText("saved after clear")).toBeInTheDocument();
   submit("next question");
   await screen.findByText("answer text");
-  expect(data.query).toHaveBeenCalledWith(config,"synthetic","next question",[{user:fresh.user,assistant:fresh.assistant}]);
+  expect(data.query).toHaveBeenCalledWith(config,"synthetic","next question");
   expect(JSON.parse(localStorage.getItem(other.key)!).exchanges.map((p:data.Exchange)=>p.user)).toEqual(["saved after clear","next question"]);
 });
 test.each([false,true])("superseded refresh cannot update a newer refresh: failure=%s", async failure => {
@@ -315,7 +315,7 @@ test("restore waits for authentication and is stable across pairwise subject cha
   await setup(owner);
   expect(screen.getByText("answer")).toBeInTheDocument();
   submit("follow-up"); await screen.findByText("answer text");
-  expect(data.query).toHaveBeenCalledWith(config, "synthetic", "follow-up", [{user: pair.user, assistant: pair.assistant}]);
+  expect(data.query).toHaveBeenCalledWith(config, "synthetic", "follow-up");
 });
 test("clear leaves other tenant/owner/provider history intact", async () => {
   const otherStores = [new HistoryStore("other-tenant", config.ownerObjectId), new HistoryStore(config.tenantId, "other-owner")];
@@ -346,4 +346,42 @@ test("HTML-like model output is inert text", async () => {
   expect(await screen.findByText(text)).toBeInTheDocument();
   expect(screen.queryByRole("img")).toBeNull();
   expect(screen.getByRole("log").querySelector("script")).toBeNull();
+});
+
+const citation={id:"app-auth",citation:1,title:"Application authentication",location:"Identity",url:"/sources/app-auth",excerpt:"Supporting evidence"};
+test("collapsed citations expand to inert excerpts and safe links; source fetch is authenticated", async () => {
+  await saved([{...pair,sources:[citation,{...citation,id:"vector-search",citation:2,url:"https://learn.microsoft.com/en-us/azure/search/vector-search-overview",excerpt:undefined}]}]);
+  global.fetch=jest.fn().mockResolvedValue({ok:true,text:async()=>"<script>inert source</script>"});
+  await setup();
+  const disclosure=screen.getByText("Citation 1").closest("details")!;
+  expect(disclosure.open).toBe(false);fireEvent.click(screen.getByText("Citation 1"));
+  expect(screen.getByText("Supporting evidence")).toBeInTheDocument();
+  const link=screen.getByText("Open Microsoft Learn source");
+  expect(link).toHaveAttribute("rel","noopener noreferrer");
+  expect(screen.getByText(/Excerpt unavailable/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button",{name:"View source snapshot"}));
+  expect(await screen.findByText("<script>inert source</script>")).toBeInTheDocument();
+  expect(fetch).toHaveBeenCalledWith(`${config.apiUrl}/sources/app-auth`,{headers:{Authorization:"Bearer synthetic"},cache:"no-store"});
+  expect(screen.getByLabelText("Source snapshot").querySelector("script")).toBeNull();
+  fireEvent.click(screen.getByRole("button",{name:"Close source"}));
+  expect(screen.queryByLabelText("Source snapshot")).toBeNull();
+});
+test.each([false,true])("late source result after clear stays erased: %s", async failure => {
+  await saved([{...pair,sources:[citation]}]);await setup();
+  const pending=deferred<Response>();global.fetch=jest.fn().mockReturnValue(pending.promise);
+  fireEvent.click(screen.getByRole("button",{name:"View source snapshot"}));
+  fireEvent.click(screen.getByRole("button",{name:"Clear conversation"}));
+  await act(async()=>{if(failure)pending.reject(new Error("private"));else pending.resolve({ok:true,text:async()=>"private late source"} as Response);});
+  expect(screen.queryByLabelText("Source snapshot")).toBeNull();expect(screen.queryByText(/Source unavailable/)).toBeNull();
+});
+test("source failures are safe and expired users cannot fetch", async () => {
+  await saved([{...pair,sources:[citation]}]);await setup();
+  global.fetch=jest.fn().mockResolvedValue({ok:false});
+  fireEvent.click(screen.getByRole("button",{name:"View source snapshot"}));
+  expect(await screen.findByText(/Source unavailable. Your saved/)).toBeInTheDocument();
+  jest.mocked(data.query).mockClear();
+  jest.spyOn(Date,"now").mockReturnValue(10**15);
+  fireEvent.click(screen.getByRole("button",{name:"View source snapshot"}));
+  expect(await screen.findByText("Sign in again to view sources.")).toBeInTheDocument();
+  expect(fetch).toHaveBeenCalledTimes(1);
 });
