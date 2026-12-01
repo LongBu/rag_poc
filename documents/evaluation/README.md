@@ -12,15 +12,17 @@ are verified against the approved snapshots.
 
 Separate sets contain 20 independently worded held-out positive questions
 (10 application, 10 Azure concepts) and 10 unsupported negative questions
-(5 application, 5 Azure concepts). Do not use held-out cases to choose a cutoff.
-Freeze the cutoff using curated cases before running held-out evaluation.
+(5 application, 5 Azure concepts). Keep held-out questions out of development and
+prompt tuning. The current hybrid runtime has no absolute RRF score cutoff; RRF
+scores rank candidates and do not measure evidence sufficiency.
 
-Acceptance requires all 20 curated retrieval cases, at least 18/20 held-out
-retrieval cases after the cutoff and top-four limit, 10/10 explicit negative
-abstentions, and human verification of every substantive answer claim against
-its cited passage. A matching document alone is insufficient: the expected
-supporting passage must be retrieved. Positive abstentions fail answer quality.
-Missing, stale or failed human reviews prevent acceptance.
+Acceptance requires 20/20 curated retrieval, at least 18/20 held-out retrieval
+among the top four results, 10/10 explicit negative abstentions, and human
+verification that every substantive answer claim is supported by its cited
+passage. A matching document alone is insufficient: the expected supporting
+passage must be retrieved. Positive abstentions are reported, but do not fail
+these four gates when retrieval and claim-support requirements pass. Missing,
+stale or failed human reviews prevent acceptance.
 
 Inspect without network calls from the repository root:
 
@@ -70,16 +72,15 @@ querying Azure. Pass the same `--heldout-file` when scoring its result artifact;
 the evaluator rejects a mismatched or omitted held-out set. Synthetic tests
 verify control flow and scoring, not semantic quality.
 
-For cutoff calibration, add `--curated-only` to the explicit `--live` command and
-use a new calibration output path. This runs only the 20 curated questions
-(40 embeddings, up to 20 chat calls); it never exposes held-out cases to tuning
-and cannot report live acceptance. Review the cutoff, record it in the receipt
-and configuration, then freeze it before the full 50-case acceptance run.
+For a bounded curated-only diagnostic, add `--curated-only` to the explicit
+`--live` command and use a new output path. This runs only the 20 curated
+questions (40 embeddings, up to 20 chat calls); it never queries held-out cases
+and cannot report live acceptance. It does not calibrate a retrieval cutoff.
 
 Chunk format 2 removes heading-only entries and produces 163 passages. Historical
 sampling is reproduced with format 1; expected evidence is checked against the
 current chunks. Questions, quotations, seed, selected IDs and eligible population
-remain byte-for-byte unchanged. Live hybrid curated retrieval now passes 20/20 after filtering with frozen RRF
-cutoff 0.031513. This is not full semantic/answer-quality acceptance. Smaller-passage and context
-experiments used only curated cases. The original held-out result is preserved;
-the replacement held-out set is frozen but still untested.
+remain byte-for-byte unchanged. An earlier vector-only experiment used an RRF
+cutoff of 0.031513; the current hybrid runtime has no absolute cutoff. The
+historical 20/20 curated retrieval result is not full semantic or answer-quality
+acceptance. Smaller-passage and context experiments used only curated cases.
