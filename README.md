@@ -25,7 +25,7 @@ with `linux/amd64` support; the Homebrew/macOS commands are not Linux setup step
 | Homebrew and Git | Current supported releases | Install tools and obtain the repository |
 | pyenv | Current release supporting the pinned Python | Select standard CPython without changing system Python |
 | CPython | `backend/.python-version` (currently 3.14.8) | Backend development, tests, SDK examples |
-| Pipenv | 2026.10.6 | Install the locked backend dependencies |
+| uv | 0.13.9 in CI and Lambda builds | Install the locked backend dependencies |
 | Node.js and bundled npm | Node 24 matches CI | Frontend dependencies, tests, build |
 | Docker Desktop | Supported macOS release; running engine | Linux Lambda ZIP build and adapter smoke tests |
 | Terraform | `>=1.7,<2.0`; CI uses 1.17.0 | Infrastructure validation, planning, deployment |
@@ -55,7 +55,7 @@ with `linux/amd64` support; the Homebrew/macOS commands are not Linux setup step
 3. Install command-line tools and CPython build libraries:
 
    ```sh
-   brew install git pyenv node@24 awscli
+   brew install git pyenv uv node@24 awscli
    brew install openssl@3 readline sqlite xz zlib tcl-tk@8 libb2 zstd pkgconf
    brew tap hashicorp/tap
    brew install hashicorp/tap/terraform
@@ -124,19 +124,16 @@ The local patch version is pinned in `backend/.python-version`. With pyenv insta
 ```sh
 cd backend
 pyenv install -s 3.14.8
-pyenv exec python -m pip install pipenv==2026.10.6
-PIPENV_VENV_IN_PROJECT=1 pyenv exec pipenv sync --dev
-pyenv exec pipenv run python --version
+uv sync --locked --python "$(pyenv which python)"
+uv run --locked python --version
 cd ..
 ```
 
-Pyenv initialization in your shell is optional when using `pyenv exec`. This
-project does not change your global Python version. Pipenv manages the backend
-virtualenv in `backend/.venv`; recreate it after changing Python versions.
-`backend/Pipfile` declares direct runtime/development dependencies and
-`backend/Pipfile.lock` records resolved versions and hashes. Commit both.
-Run `pyenv exec pipenv lock` in `backend/` only when changing dependencies,
-and use `pyenv exec pipenv verify` plus `sync --dev` for existing locks. The macOS interpreter is for development;
+uv manages the backend virtual environment in `backend/.venv`.
+`backend/pyproject.toml` declares runtime and development dependencies, and
+`backend/uv.lock` records resolved versions and hashes. Commit both.
+Run `uv lock` in `backend/` after editing dependencies and use
+`uv sync --locked` to install from the committed lock. The macOS interpreter is for development.
 Lambda dependencies must be built for Amazon Linux 2023 and the selected Linux
 architecture, including native wheels. Do not deploy macOS site-packages.
 
@@ -145,9 +142,8 @@ Run the backend's offline unit tests from the repository root; this block enters
 
 ```sh
 cd backend
-pyenv exec pipenv verify
-pyenv exec pipenv run pytest --cov=src --cov-branch --cov-fail-under=100
-pyenv exec pipenv run python -c 'import json; r=json.load(open("coverage.json")); assert r["totals"]["missing_lines"] == r["totals"]["missing_branches"] == 0'
+uv run --locked pytest --cov=src --cov-branch --cov-fail-under=100
+uv run --locked python -c 'import json; r=json.load(open("coverage.json")); assert r["totals"]["missing_lines"] == r["totals"]["missing_branches"] == 0'
 cd ..
 ```
 
@@ -155,7 +151,7 @@ Coverage includes every Python source module under `backend/src`, imported or no
 with terminal, XML, and JSON reports. Tests mock AWS and JWKS requests; no model
 invocation is needed. The exact missing-counter check prevents rounding from
 hiding uncovered lines or branches. Run Gunicorn locally with
-`PYTHONPATH=src pyenv exec pipenv run gunicorn 'bedrock_chat.app:create_app()'`; without the
+`PYTHONPATH=src uv run --locked gunicorn 'bedrock_chat.app:create_app()'`; without the
 issuer, client ID, and owner subject it serves readiness but rejects queries.
 Do not enable Flask debug mode or HTTP access logs containing request bodies,
 Authorization headers, or OAuth query parameters.
@@ -176,10 +172,10 @@ sh backend/scripts/build-lambda.sh
 (cd backend && pyenv exec python scripts/smoke-lambda.py)
 ```
 
-The build verifies the Pipfile lock, exports production-only pinned dependencies
+The build verifies the uv lockfile, exports production-only pinned dependencies
 with hashes to a temporary container file, and installs them with pip hash
 verification. No requirements files are maintained in the repository, and
-Pipenv/development dependencies are excluded from the ZIP.
+uv and development dependencies are excluded from the ZIP.
 
 The build uses digest-pinned AWS Python 3.14/Amazon Linux 2023 and Web Adapter
 1.1.0 images targeting `linux/amd64`, matching Lambda `x86_64`. Native wheels
@@ -456,15 +452,20 @@ charges or unrelated roles/access. Never delete state as a teardown substitute.
 
 ## Direct CLI and Python SDK usage
 
-After deployment, configure an AssumeRole profile in your local AWS Config,
-using the `cli_role_arn` output and an existing SSO-backed source profile:
+After deployment, configure an AssumeRole profile in `~/.aws/config` using
+the `cli_role_arn` output. If your base credentials come from environment
+variables, use this configuration:
 
 ```ini
 [profile bedrock-invoke]
 role_arn = arn:aws:iam::123456789012:role/REPLACE_WITH_CLI_ROLE
-source_profile = REPLACE_WITH_SSO_PROFILE
+credential_source = Environment
 region = us-east-1
 ```
+
+If you use a named AWS profile (for example, an SSO profile), replace
+`credential_source = Environment` with `source_profile = YOUR_PROFILE`.
+Use exactly one of these settings in `bedrock-invoke`.
 
 The base caller needs `sts:AssumeRole` permission and must match the configured
 trust principal. The SDK/CLI credential chain obtains expiring credentials;
@@ -474,7 +475,7 @@ From `backend/`:
 
 ```sh
 AWS_PROFILE=bedrock-invoke sh examples/query.sh
-PYTHONPATH=src pyenv exec pipenv run python -m bedrock_chat.cli --profile bedrock-invoke 'Why is the sky blue?'
+PYTHONPATH=src uv run --locked python -m bedrock_chat.cli --profile bedrock-invoke 'Why is the sky blue?'
 ```
 
 Both use Nova Micro in us-east-1 and a 512-token output maximum, returning
@@ -583,3 +584,28 @@ model access restrictions, or an organization policy. Quota errors require
 waiting or reviewing the account quota; retries can incur cost. A missing owner
 subject must fail closed. Budget emails can lag usage. Preserve diagnostics
 without logging passwords, tokens, callback URLs, prompts, or responses.
+
+### GitHub pull request review
+
+Create a fine-grained GitHub personal access token with read-only Pull requests
+and Contents access for the selected repositories. Approve those repositories'
+PR diffs for processing by Bedrock before enabling review. In the deployment AWS
+account, create a Secrets Manager secret in `us-east-1` and store the raw token
+as its plaintext secret value. Set `TF_VAR_github_review_secret_arn` to the
+full ARN. An empty ARN disables review. Terraform grants the Lambda role
+`secretsmanager:GetSecretValue` for that ARN. Rotate by updating the value of
+the same secret.
+
+Keep Bedrock text invocation logging, SDK debug logging, and payload tracing
+disabled for reviews. Application logs must exclude the token, diffs, and
+findings. Review runs synchronously with a deadline under Lambda's 25 seconds.
+It budgets up to 10,000 UTF-8 bytes for the full prompt as a conservative
+input-token estimate and permits one inference call with a 1,024-token output cap. An empty diff skips inference. Partial reviews
+report limited coverage. Provider and timeout failures allow a manual retry.
+
+The design estimates about USD 0.62 in variable charges per 1,000 reviews,
+plus USD 0.40 per month for one stored secret. These planning figures assume
+Nova Micro, 10,000 input tokens, 1,024 output tokens, 15 Lambda seconds at
+512 MB, one API request, and one secret read per review. The shared USD 5 AWS
+budget includes Secrets Manager and sends actual-cost alerts at 50%, 80%,
+and 100%.

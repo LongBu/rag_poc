@@ -117,4 +117,40 @@ def test_safe_provider_errors(services, error, status, caplog):
     assert response.status_code == status
     assert b"secret" not in response.data
     assert "secret" not in caplog.text
+    if isinstance(error, ClientError):
+        assert f'Model AWS error code: {error.response["Error"]["Code"]}' in caplog.text
+    elif isinstance(error, RuntimeError):
+        assert "Model exception type: RuntimeError" in caplog.text
     model.assert_called_once()
+
+
+@pytest.mark.parametrize("url", [
+    None, "http://github.com/a/b/pull/1", "https://github.com.evil/a/b/pull/1",
+    "https://github.com@evil/a/b/pull/1", "https://github.com/a/../pull/1",
+    "https://github.com/a/b/issues/1", "https://github.com/a/b/pull/0",
+    "https://github.com/a/b/pull/1/files", "https://github.com/a/b/pull/1?x=y",
+])
+def test_invalid_review_url(url):
+    service = Mock()
+    client = create_app(auth=Mock(), review_service=service).test_client()
+    assert client.post("/review", json={"url": url}).status_code == 400
+    service.assert_not_called()
+
+
+def test_review_auth_preflight_and_dispatch():
+    auth = Mock(side_effect=jwt.InvalidTokenError)
+    service = Mock(return_value={"status": "no_changes"})
+    url = {"url": "https://github.com/Owner/repo.name/pull/42/"}
+    client = create_app(auth=auth, review_service=service,
+                        settings={"FRONTEND_ORIGIN": "https://chat.example"}).test_client()
+    preflight = client.options("/review", headers={"Origin": "https://chat.example"})
+    assert preflight.status_code == 204
+    assert preflight.headers["Access-Control-Allow-Origin"] == "https://chat.example"
+    auth.assert_not_called()
+    assert client.post("/review", json=url).status_code == 401
+    service.assert_not_called()
+    auth.side_effect = None
+    assert client.post("/review", json={}).status_code == 400
+    assert client.post("/review", json=url).json == service.return_value
+    service.assert_called_once_with("Owner", "repo.name", 42)
+    assert create_app(auth=auth).test_client().post("/review", json=url).status_code == 503

@@ -1,6 +1,6 @@
 locals {
   # AWS Price List servicename attributes verified 2026-11-09; recheck deployed budget filters.
-  budget_services = ["Amazon Bedrock", "AWS Lambda", "Amazon API Gateway", "Amazon Cognito", "Amazon Simple Storage Service", "Amazon CloudFront", "AmazonCloudWatch"]
+  budget_services = ["Amazon Bedrock", "AWS Lambda", "Amazon API Gateway", "Amazon Cognito", "Amazon Simple Storage Service", "Amazon CloudFront", "AmazonCloudWatch", "AWS Secrets Manager"]
 }
 
 resource "aws_budgets_budget" "monthly" {

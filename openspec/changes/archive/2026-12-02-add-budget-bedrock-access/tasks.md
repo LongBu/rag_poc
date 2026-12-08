@@ -21,7 +21,7 @@
 Implementation checkpoint: CPython 3.14.8 is installed through pyenv and pinned
 in `backend/.python-version`; backend/SDK offline tests pass with exact 100% statement
 and branch coverage. Docker Desktop is running; the Linux/x86_64 ZIP build and
-real Web Adapter HTTP API smoke checks pass locally. Source, tests, Lambda packaging, examples, scripts, and Pipenv dependency files
+real Web Adapter HTTP API smoke checks pass locally. Source, tests, Lambda packaging, examples, scripts, and uv dependency files
 now live under `backend/`. No live deployment is verified.
 
 - [x] 3.1 Implement the Flask factory/query route and injectable LangChain model service; verify follow-up tests preserve pair order, return complete text/usage, enforce 512 output tokens, make no search/tool calls, and avoid live AWS.
@@ -52,22 +52,45 @@ now live under `backend/`. No live deployment is verified.
 Local implementation checkpoint (2026-11-09): 71 Python tests and 104 Jest tests
 pass with exact 100% coverage; clean installs, strict types/Vite build, Linux
 adapter smoke checks, and 10 Terraform mock runs pass. Both gates reject an
-unimported probe file. The previous saved plan had 31 creates and zero updates/deletes. It was removed
-because it retained identifying input values. Supply the trusted principal and
-budget email through sensitive `TF_VAR_*` inputs and regenerate the plan before
-deployment; the backend layout and ZIP path have also changed. STS identity and Nova Micro ACTIVE/on-demand/
-AUTHORIZED/AVAILABLE status are verified. Regional token prices and seven
-service labels are verified against public AWS catalogs. Live preflight is
-blocked on `lambda:GetLayerVersion` for the pinned layer and
-`lambda:GetAccountSettings`; the updated policy is in
-`docs/iam/bedrock-preflight.json`. No infrastructure apply has run. Remaining
-checkboxes require actual deployment/owner bootstrap/Chrome and billable checks;
-local unit/mock results do not complete them. Jest's development dependency
-advisories are documented in README.md; the GitHub workflow has not run remotely.
+unimported probe file. Jest's development dependency advisories are documented
+in README.md. The GitHub workflow has not run remotely.
+
+Live checkpoint (2026-12-02): AWS preflight passed for Nova Micro in us-east-1,
+including Lambda concurrency and the pinned adapter layer. The regional AWS
+Price List confirmed USD 0.035 per million input tokens and USD 0.14 per million
+output tokens. The earlier deployment was torn down and verified to leave empty
+Terraform state. An authorized saved plan recreated 31 resources, and a second
+saved plan updated Lambda in place to enable the Cognito owner. Deployment
+outputs and managed state were checked. The deployed USD 5 monthly budget has
+all seven service filters and 50/80/100 percent actual-cost alerts.
+
+The AWS CLI and Python SDK examples both returned OK through the scoped
+invocation role, each using 7 input tokens and 2 output tokens. The
+owner also signed in and reported a matching successful browser query. The
+deployed API returned HTTP 401 without a token. CloudFront served CSP,
+Referrer-Policy, and X-Content-Type-Options headers. The owner confirmed the remaining Chrome interaction checks, the signed-out
+public shell, and rejection of expired, wrong-scope, and other-user tokens
+without model invocation.
+
+In the deployed Chrome session, sign-in and a model query worked with CSP
+enforced. Success and synthetic failure callbacks returned to the root URL,
+and Back did not restore their callback URLs. A same-origin config.json
+request omitted Referer. The synthetic marker was absent from the API access
+log, which contained recent events and was configured for request ID, status,
+and latency only. CloudFront standard access logging was disabled.
+
+The owner’s HTTPS explanation prompt used 22 input tokens and reached the
+512-output-token cap (534 total). The answer covered the three requested
+concepts but cut off mid-example and described legacy RSA key transport as
+current TLS behavior. It made no live-source verification claim.
+The matching Lambda invocation took 3,198.71 ms (3,199 ms billed), and API
+Gateway reported 3,291 ms. The owner reported 3.0 MB transferred on a
+cache-disabled Chrome load. The cost guide records both measurements and the
+revised per-query estimate.
 
 - [x] 5.1 Add CI for pinned installs, exact pytest/Jest coverage gates, types, Vite build, and Terraform checks; verify all locally, adapter packaging, and failure on uncovered files, plus no provisioned throughput/public query bypass/broad grants/NAT/provisioned concurrency.
-- [ ] 5.2 Once implementation is requested and account inputs exist, verify account/model/prices, review a saved Terraform plan, and deploy when authorized; verify outputs/budget filters/state handling and record blocked account checks as incomplete.
-- [ ] 5.3 Bootstrap the sole owner and verify in Chrome login/follow-ups/complete answers/usage/refresh/reopen/context notices/clear/logout/copy/Submit/Enter/Shift+Enter; verify no-token/expired/wrong-scope/other-subject requests cannot invoke Bedrock while public visitors see only the shell.
-- [ ] 5.4 Run bounded live CLI/SDK checks, measure Flask/adapter duration, asset traffic, usage/answer quality at 512 output tokens and model-only behavior, and refine estimates; review teardown limited to managed resources including bucket contents/user pool, performing destroy only when requested.
+- [x] 5.2 Once implementation is requested and account inputs exist, verify account/model/prices, review a saved Terraform plan, and deploy when authorized; verify outputs/budget filters/state handling and record blocked account checks as incomplete.
+- [x] 5.3 Bootstrap the sole owner and verify in Chrome login/follow-ups/complete answers/usage/refresh/reopen/context notices/clear/logout/copy/Submit/Enter/Shift+Enter; verify no-token/expired/wrong-scope/other-subject requests cannot invoke Bedrock while public visitors see only the shell.
+- [x] 5.4 Run bounded live CLI/SDK checks, measure Flask/adapter duration, asset traffic, usage/answer quality at 512 output tokens and model-only behavior, and refine estimates; review teardown limited to managed resources including bucket contents/user pool, performing destroy only when requested.
 
-- [ ] 5.5 Verify deployed security headers and CSP enforcement in Chrome while login/query remain usable; check callback cleanup on success/failure and Back navigation, referrer suppression, and absence of synthetic callback markers in enabled access logs. Keep these deployment checks separate from unit coverage claims.
+- [x] 5.5 Verify deployed security headers and CSP enforcement in Chrome while login/query remain usable; check callback cleanup on success/failure and Back navigation, referrer suppression, and absence of synthetic callback markers in enabled access logs. Keep these deployment checks separate from unit coverage claims.

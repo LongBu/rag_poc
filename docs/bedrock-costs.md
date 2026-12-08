@@ -82,6 +82,22 @@ charge under published S3 terms. Costs can persist at zero queries (stored
 assets/artifacts and retained logs); empty unused infrastructure is not a
 promise of a zero bill.
 
+## Live measurements
+
+On 2026-12-02, a signed-in HTTPS explanation query used 22 input tokens and
+512 output tokens. It stopped mid-example and described legacy RSA key
+transport as current TLS behavior. It made no claim of live-source verification.
+The matching successful API request took 3,291 ms. Lambda reported 3,198.71 ms
+execution and 3,199 ms billed. At the reference rates and 512 MB, that is about
+USD 0.0001003 for inference, Lambda, and one HTTP API request. The preceding
+CORS preflight was billed separately and took about 13 seconds in Lambda.
+These measurements are one sample, not an average.
+
+Chrome reported 3.0 MB transferred during a cache-disabled page load. At that
+observed rate, 100 cold loads would transfer about 300 MB across the requests
+Chrome counted. The browser total does not isolate CloudFront bytes from other
+origins, so it cannot directly establish the CloudFront charge.
+
 ## Recurring allowances versus credits
 
 Published recurring allowances include Lambda's one million requests and

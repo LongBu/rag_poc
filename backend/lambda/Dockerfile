@@ -2,12 +2,10 @@ FROM public.ecr.aws/awsguru/aws-lambda-adapter:1.1.0@sha256:17cfd08eff1dfea3f6a9
 FROM public.ecr.aws/lambda/python:3.14@sha256:cf4c3a72d1cd34b7ae289fef868bac0777afeef9895c5d0a3d83d7dcb4da9a29
 COPY --from=adapter /lambda-adapter /opt/extensions/lambda-adapter
 COPY lambda/bootstrap /opt/bootstrap
-COPY Pipfile Pipfile.lock /tmp/dependencies/
-RUN python -m venv /tmp/pipenv \
-    && /tmp/pipenv/bin/pip install --no-cache-dir pipenv==2026.10.6 \
-    && cd /tmp/dependencies \
-    && /tmp/pipenv/bin/pipenv verify \
-    && /tmp/pipenv/bin/pipenv requirements --hash > /tmp/locked-dependencies.txt \
+COPY pyproject.toml uv.lock /tmp/dependencies/
+RUN --mount=from=ghcr.io/astral-sh/uv:0.13.9,source=/uv,target=/bin/uv \
+    cd /tmp/dependencies \
+    && uv export --locked --no-dev --no-emit-project --format requirements-txt --output-file /tmp/locked-dependencies.txt \
     && python -m pip install --no-cache-dir --require-hashes --only-binary=:all: -r /tmp/locked-dependencies.txt --target /var/task
 COPY src/bedrock_chat /var/task/bedrock_chat
 COPY lambda/run.sh /var/task/run.sh

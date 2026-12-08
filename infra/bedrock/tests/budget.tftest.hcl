@@ -24,7 +24,7 @@ run "monthly_alerts" {
     error_message = "Require actual-cost email alerts at 50/80/100 percent."
   }
   assert {
-    condition     = !aws_budgets_budget.monthly.cost_types[0].include_credit && !aws_budgets_budget.monthly.cost_types[0].include_refund && toset(one(aws_budgets_budget.monthly.cost_filter).values) == toset(local.budget_services)
+    condition     = !aws_budgets_budget.monthly.cost_types[0].include_credit && !aws_budgets_budget.monthly.cost_types[0].include_refund && toset(one(aws_budgets_budget.monthly.cost_filter).values) == toset(local.budget_services) && contains(one(aws_budgets_budget.monthly.cost_filter).values, "AWS Secrets Manager")
     error_message = "Budget must aggregate application services before credits/refunds."
   }
 }

@@ -47,6 +47,7 @@ resource "aws_lambda_function" "chat" {
       CLIENT_ID                              = aws_cognito_user_pool_client.browser.id
       OWNER_SUB                              = var.owner_sub
       FRONTEND_ORIGIN                        = local.frontend_origin
+      GITHUB_REVIEW_SECRET_ARN               = var.github_review_secret_arn
       LANGSMITH_TRACING                      = "false"
       LANGCHAIN_TRACING_V2                   = "false"
     }

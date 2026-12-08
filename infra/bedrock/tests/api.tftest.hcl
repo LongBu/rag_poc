@@ -48,3 +48,30 @@ run "bounded_protected_api" {
     error_message = "Deployment artifacts must never be public."
   }
 }
+
+run "review_without_credential" {
+  command = plan
+  assert {
+    condition     = length(aws_iam_role_policy.review_secret) == 0 && aws_lambda_function.chat.environment[0].variables.GITHUB_REVIEW_SECRET_ARN == ""
+    error_message = "An omitted review secret must grant no secret access."
+  }
+}
+
+run "protected_review_with_credential" {
+  command = apply
+  variables {
+    github_review_secret_arn = "arn:aws:secretsmanager:us-east-1:123456789012:secret:rag-poc/github-pr-review-ABC123"
+  }
+  assert {
+    condition     = aws_apigatewayv2_route.review.route_key == "POST /review" && aws_apigatewayv2_route.review.authorization_type == "JWT" && aws_apigatewayv2_route.review.authorizer_id == aws_apigatewayv2_authorizer.owner.id && aws_apigatewayv2_route.review.authorization_scopes == toset(["chat/query"]) && aws_apigatewayv2_route.review_preflight.route_key == "OPTIONS /review" && aws_apigatewayv2_route.review_preflight.authorization_type == "NONE"
+    error_message = "Review must require the owner JWT scope and permit preflight."
+  }
+  assert {
+    condition     = alltrue([for method, permission in aws_lambda_permission.review : permission.source_arn == "${aws_apigatewayv2_api.chat.execution_arn}/$default/${method}/review"])
+    error_message = "Review invocation permissions must be limited to the review routes."
+  }
+  assert {
+    condition     = aws_lambda_function.chat.environment[0].variables.GITHUB_REVIEW_SECRET_ARN == var.github_review_secret_arn && aws_iam_role_policy.review_secret[0].role == aws_iam_role.lambda.id && one(jsondecode(aws_iam_role_policy.review_secret[0].policy).Statement).Action[0] == "secretsmanager:GetSecretValue" && length(one(jsondecode(aws_iam_role_policy.review_secret[0].policy).Statement).Action) == 1 && one(jsondecode(aws_iam_role_policy.review_secret[0].policy).Statement).Resource[0] == var.github_review_secret_arn && length(one(jsondecode(aws_iam_role_policy.review_secret[0].policy).Statement).Resource) == 1
+    error_message = "The Lambda role may read only the configured secret."
+  }
+}

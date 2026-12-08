@@ -54,6 +54,11 @@ try:
     assert invoke(body="{")["statusCode"] == 400
     assert invoke(body='{"prompt":"timeout"}')["statusCode"] == 504
     assert invoke(method="OPTIONS", body="")["statusCode"] == 204
+    review_body = '{"url":"https://github.com/owner/repo/pull/1"}'
+    assert invoke(method="OPTIONS", path="/review", body="")["statusCode"] == 204
+    assert invoke(path="/review", body=review_body, token="other")["statusCode"] == 401
+    assert invoke(path="/review", body='{"url":"invalid"}')["statusCode"] == 400
+    assert invoke(path="/review", body=review_body)["statusCode"] == 503
     assert invoke(method="GET", path="/missing", body="")["statusCode"] == 404
     print("Adapter smoke checks passed: readiness, base64/JSON body, headers, success, auth, validation, errors, preflight, 404")
 except Exception:

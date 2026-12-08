@@ -23,9 +23,8 @@ dependencies and adapter packaging on Python 3.14 before deployment.
 ### Backend layout and dependencies
 
 Keep backend source, tests, Lambda packaging, examples, and scripts under
-`backend/`, alongside the pytest/coverage `pyproject.toml` and dependency
-`Pipfile`/`Pipfile.lock`. Pipenv owns dependency declarations and the hashed lock;
-CI verifies and syncs the lock rather than resolving dependencies. Build Lambda
+`backend/`, alongside `pyproject.toml` and `uv.lock`. The project file declares
+dependencies and configures pytest and coverage. CI syncs the hashed lock with uv. Build Lambda
 from the backend Docker context, exporting only production dependencies with
 hashes inside the container. Generated ZIPs live in `backend/artifacts/`;
 Terraform references that path. Keep frontend and infrastructure as sibling

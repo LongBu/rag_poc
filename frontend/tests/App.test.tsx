@@ -295,3 +295,18 @@ test.each([false,true])("cross-tab refresh resolving after unmount is ignored: %
   act(()=>{window.dispatchEvent(new StorageEvent("storage",{key:null}));}); view.unmount();
   await act(async()=>{if(failure)pending.reject(new Error("blocked"));else pending.resolve([]);});
 });
+
+test("PR review stays separate from chat and unmounts on sign-out", async () => {
+  await saved();
+  const {auth} = await setup();
+  fireEvent.click(screen.getByRole("button", {name: "PR review"}));
+  expect(screen.queryByRole("log")).toBeNull();
+  fireEvent.change(screen.getByLabelText("GitHub pull request URL"), {target: {value: "https://github.com/a/b/pull/1"}});
+  fireEvent.click(screen.getByRole("button", {name: "Back to chat"}));
+  expect(screen.getByText(pair.user)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", {name: "PR review"}));
+  expect(screen.getByLabelText("GitHub pull request URL")).toHaveValue("");
+  fireEvent.click(screen.getByRole("button", {name: "Sign out"}));
+  expect(screen.queryByLabelText("GitHub pull request URL")).toBeNull();
+  await waitFor(() => expect(authModule.signOut).toHaveBeenCalledWith(auth, config));
+});

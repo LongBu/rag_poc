@@ -1,6 +1,6 @@
 **
-!Pipfile
-!Pipfile.lock
+!pyproject.toml
+!uv.lock
 !src
 !src/bedrock_chat
 !src/bedrock_chat/*.py
